@@ -12,10 +12,18 @@ class FuncaoController extends Controller
     public function cadastrarFuncao(Request $request): String{
         $dados_validados = $request->validate([
             'nome' => ['required','string'],
+            'administrador' => ['int', 'min:0','max:1']
         ]);
 
         // Obtém o valor do checkbox do formulário (que possui valor 0 ou 1) e transforma em boolean
         $dados_validados['administrador'] = $request->boolean('administrador');
+
+
+        // Verifica a se a função já está cadastrada
+        if($this->buscarFuncaoNome($dados_validados['nome']) != null){
+            return 'Função '.$dados_validados['nome'].' Já cadastrada!';
+        }
+
         $funcao = new Funcoes;
         $funcao->nome = $dados_validados['nome'];
         $funcao->administrador = $dados_validados['administrador'];
@@ -35,11 +43,18 @@ class FuncaoController extends Controller
         $dados_validados = $request->validate([
             'id_funcao' => ['int'],
             'nome' => ['required','string'],
+            'administrador' => ['int', 'min:0','max:1']
         ]);
 
         // Obtém o valor do checkbox do formulário (que possui valor 0 ou 1) e transforma em boolean
         $dados_validados['administrador'] = $request->boolean('administrador');
         $funcao = Funcoes::find($dados_validados['id_funcao']);
+
+        // Se não encontrar a função notifica o usuário
+        if($funcao == null){
+            return "Função" . $dados_validados['nome'] . "não encontrada!";
+        }
+
         $funcao->nome = $dados_validados['nome'];
         $funcao->administrador = $dados_validados['administrador'];
         $funcao->save();
@@ -56,7 +71,6 @@ class FuncaoController extends Controller
 
     public function buscarFuncaoNome(Request $request): Funcoes{
         $nome_validado = $request->validate(['nome'=>'required','string']);
-        $funcao = Funcoes::find($nome_validado);
-        return $funcao;
+        return Funcoes::find($nome_validado);
     }
 }
