@@ -7,7 +7,7 @@ use App\Models\Usuario;
 
 class UsuarioController extends Controller
 {
-    public function cadarstrarUsuario(Request $request){
+    public function cadastrarUsuario(Request $request){
     }
 
     public function atualizarUsuario(Request $request){
