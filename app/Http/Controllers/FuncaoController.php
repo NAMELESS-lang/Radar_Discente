@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Funcoes;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FuncaoController extends Controller
 {
@@ -21,7 +22,19 @@ class FuncaoController extends Controller
         return "Função cadastrada com sucesso!";
     }
 
-    public function atualizarFuncao(Request $request){
+    public function atualizarFuncao(Request $request): String{
+        $dados_validados = $request->validate([
+            'id_funcao' => ['int'],
+            'nome' => ['required','string'],
+        ]);
+
+        // Obtém o valor do checkbox do formulário (que possui valor 0 ou 1) e transforma em boolean
+        $dados_validados['administrador'] = $request->boolean('administrador');
+        $funcao = Funcoes::find($dados_validados['id_funcao']);
+        $funcao->nome = $dados_validados['nome'];
+        $funcao->administrador = $dados_validados['administrador'];
+        $funcao->save();
+        return "Função atualizada com sucesso!";
     }
 
     public function deletarFuncao(Request $request): String {
