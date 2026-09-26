@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Funcoes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 
 class FuncaoController extends Controller
 {
@@ -20,6 +21,14 @@ class FuncaoController extends Controller
         $funcao->administrador = $dados_validados['administrador'];
         $funcao->save();
         return "Função cadastrada com sucesso!";
+    }
+    
+    public function editarFuncao(Request $request): View{
+        $dados_validados = $request->validate([
+            'id_funcao' => ['int'],
+        ]);
+        $funcao = Funcoes::find($dados_validados['id_funcao']);
+        return view('funcao.editar',['funcao'=>$funcao]);
     }
 
     public function atualizarFuncao(Request $request): String{
@@ -44,9 +53,10 @@ class FuncaoController extends Controller
         return "Função deletada com sucesso!";
     }
 
-    public function buscarFuncaoId(int $id){
-    }
 
-    public function buscarFuncaoNome(string $nome){
+    public function buscarFuncaoNome(Request $request): Funcoes{
+        $nome_validado = $request->validate(['nome'=>'required','string']);
+        $funcao = Funcoes::find($nome_validado);
+        return $funcao;
     }
 }
