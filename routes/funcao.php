@@ -3,7 +3,7 @@
 use App\Http\Controllers\FuncaoController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('funcao.')->group(function(){
+Route::prefix('funcao')->group(function(){
     Route::post('/cadastrarfuncao',[FuncaoController::class, 'cadastrarFuncao']);
 
     Route::get('/editarfuncao',[FuncaoController::class, 'editarFuncao']);
@@ -13,5 +13,7 @@ Route::name('funcao.')->group(function(){
     Route::delete('/deletarfuncao',[FuncaoController::class, 'deletarFuncao']);
 
     Route::get('/buscarfuncaonome',[FuncaoController::class, 'buscarFuncaoNome']);
+
+    Route::get('/listarfuncoes',[FuncaoController::class, 'listarFuncoes']);
 
 });

@@ -73,4 +73,8 @@ class FuncaoController extends Controller
         $nome_validado = $request->validate(['nome'=>'required','string']);
         return Funcoes::where('nome',$nome_validado);
     }
+
+    public function listarFuncoes(){
+        return Funcoes::all();
+    }
 }
