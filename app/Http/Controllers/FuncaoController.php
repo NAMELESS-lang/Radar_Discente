@@ -62,7 +62,7 @@ class FuncaoController extends Controller
     }
 
     public function deletarFuncao(Request $request): String {
-        $id_validado = $request->validate(['id' => ['int']]);
+        $id_validado = $request->validate(['id_funcao' => ['int']]);
         $funcao = Funcoes::find($id_validado);
         $funcao->delete();
         return "Função deletada com sucesso!";
