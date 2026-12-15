@@ -71,7 +71,7 @@ class FuncaoController extends Controller
 
     public function buscarFuncaoNome(Request $request): Funcoes{
         $nome_validado = $request->validate(['nome'=>'required','string']);
-        return Funcoes::where('nome',$nome_validado);
+        return Funcoes::where('nome',$nome_validado)->get()->first();
     }
 
     public function listarFuncoes(){
