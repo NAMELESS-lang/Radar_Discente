@@ -4,77 +4,159 @@ namespace App\Http\Controllers;
 
 use App\Models\Funcoes;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\Rule;
 
 class FuncaoController extends Controller
 {
-    public function cadastrarFuncao(Request $request): String{
-        $dados_validados = $request->validate([
-            'nome' => ['required','string'],
-            'administrador' => ['int', 'min:0','max:1']
+    // Cadastra uma nova função
+    public function cadastrarFuncao(Request $request): JsonResponse
+    {
+        $dados = $request->validate([
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:funcoes,nome'
+            ],
+            'administrador' => ['sometimes', 'boolean']
         ]);
 
-        // Obtém o valor do checkbox do formulário (que possui valor 0 ou 1) e transforma em boolean
-        $dados_validados['administrador'] = $request->boolean('administrador');
+        $funcao = new Funcoes();
+
+        $funcao->nome = $dados['nome'];
+        $funcao->administrador = $request->boolean('administrador');
+
+        $funcao->save();
+
+        return response()->json([
+            'sucesso' => true,
+            'mensagem' => 'Função cadastrada com sucesso!',
+            'dados' => $funcao
+        ], 201);
+    }
 
 
-        // Verifica a se a função já está cadastrada
-        if($this->buscarFuncaoNome($dados_validados['nome']) != null){
-            return 'Função '.$dados_validados['nome'].' Já cadastrada!';
+    // Busca uma função pelo ID para edição
+    public function editarFuncao(int $id): JsonResponse
+    {
+        $funcao = Funcoes::find($id);
+
+        if ($funcao === null) {
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'Função não encontrada!'
+            ], 404);
         }
 
-        $funcao = new Funcoes;
-        $funcao->nome = $dados_validados['nome'];
-        $funcao->administrador = $dados_validados['administrador'];
-        $funcao->save();
-        return "Função cadastrada com sucesso!";
-    }
-    
-    public function editarFuncao(Request $request): View{
-        $dados_validados = $request->validate([
-            'id_funcao' => ['int'],
-        ]);
-        $funcao = Funcoes::find($dados_validados['id_funcao']);
-        return view('funcao.editar',['funcao'=>$funcao]);
+        return response()->json([
+            'sucesso' => true,
+            'dados' => $funcao
+        ], 200);
     }
 
-    public function atualizarFuncao(Request $request): String{
-        $dados_validados = $request->validate([
-            'id_funcao' => ['int'],
-            'nome' => ['required','string'],
-            'administrador' => ['int', 'min:0','max:1']
-        ]);
 
-        // Obtém o valor do checkbox do formulário (que possui valor 0 ou 1) e transforma em boolean
-        $dados_validados['administrador'] = $request->boolean('administrador');
-        $funcao = Funcoes::find($dados_validados['id_funcao']);
+    // Atualiza uma função existente
+    public function atualizarFuncao(
+        Request $request,
+        int $id
+    ): JsonResponse
+    {
+        $funcao = Funcoes::find($id);
 
-        // Se não encontrar a função notifica o usuário
-        if($funcao == null){
-            return "Função" . $dados_validados['nome'] . "não encontrada!";
+        if ($funcao === null) {
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'Função não encontrada!'
+            ], 404);
         }
 
-        $funcao->nome = $dados_validados['nome'];
-        $funcao->administrador = $dados_validados['administrador'];
+        $dados = $request->validate([
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('funcoes', 'nome')
+                    ->ignore($id, 'id_funcao')
+            ],
+            'administrador' => ['sometimes', 'boolean']
+        ]);
+
+        $funcao->nome = $dados['nome'];
+        $funcao->administrador = $request->boolean('administrador');
+
         $funcao->save();
-        return "Função atualizada com sucesso!";
+
+        return response()->json([
+            'sucesso' => true,
+            'mensagem' => 'Função atualizada com sucesso!',
+            'dados' => $funcao
+        ], 200);
     }
 
-    public function deletarFuncao(Request $request): String {
-        $id_validado = $request->validate(['id_funcao' => ['int']]);
-        $funcao = Funcoes::find($id_validado);
+
+    // Exclui uma função
+    public function deletarFuncao(int $id): JsonResponse
+    {
+        $funcao = Funcoes::find($id);
+
+        if ($funcao === null) {
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'Função não encontrada!'
+            ], 404);
+        }
+
+        // Impede excluir funções vinculadas a usuários
+        if ($funcao->usuarios()->exists()) {
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'A função possui usuários vinculados!'
+            ], 409);
+        }
+
         $funcao->delete();
-        return "Função deletada com sucesso!";
+
+        return response()->json([
+            'sucesso' => true,
+            'mensagem' => 'Função excluída com sucesso!'
+        ], 200);
     }
 
 
-    public function buscarFuncaoNome(Request $request): Funcoes{
-        $nome_validado = $request->validate(['nome'=>'required','string']);
-        return Funcoes::where('nome',$nome_validado)->get()->first();
+    // Pesquisa funções pelo nome
+    public function buscarFuncaoNome(
+        Request $request
+    ): JsonResponse
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:255']
+        ]);
+
+        $funcoes = Funcoes::where(
+            'nome',
+            'like',
+            '%' . $dados['nome'] . '%'
+        )
+        ->orderBy('nome')
+        ->paginate(10)
+        ->withQueryString();
+
+        return response()->json([
+            'sucesso' => true,
+            'dados' => $funcoes
+        ], 200);
     }
 
-    public function listarFuncoes(){
-        return Funcoes::all();
+
+    // Lista as funções de maneira paginada
+    public function listarFuncoes(): JsonResponse
+    {
+        $funcoes = Funcoes::orderBy('nome')->paginate(10);
+
+        return response()->json([
+            'sucesso' => true,
+            'dados' => $funcoes
+        ], 200);
     }
 }
