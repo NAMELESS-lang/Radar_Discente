@@ -3,17 +3,18 @@
 use App\Http\Controllers\FuncaoController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('funcao')->group(function(){
-    Route::post('/cadastrarfuncao',[FuncaoController::class, 'cadastrarFuncao']);
+Route::name('funcao.')->group(function () {
+    Route::controller(FuncaoController::class)->group(function () {
 
-    Route::get('/editarfuncao',[FuncaoController::class, 'editarFuncao']);
+        Route::post('/cadastrarfuncao', 'cadastrarFuncao')->name('cadastrar');
 
-    Route::put('/atualizarfuncao',[FuncaoController::class, 'atualizarFuncao']);
+        Route::put('/atualizarfuncao', 'atualizarFuncao')->name('atualizar');
 
-    Route::delete('/deletarfuncao',[FuncaoController::class, 'deletarFuncao']);
+        Route::delete('/deletarfuncao', 'deletarFuncao')->name('deletar');
 
-    Route::get('/buscarfuncaonome',[FuncaoController::class, 'buscarFuncaoNome']);
+        Route::get('/listarfuncoes', 'listarFuncoes')->name('listar');
 
-    Route::get('/listarfuncoes',[FuncaoController::class, 'listarFuncoes']);
+        Route::get('/buscarfuncaopornome', 'buscarFuncaoNome')->name('buscar_nome');
 
+    });
 });

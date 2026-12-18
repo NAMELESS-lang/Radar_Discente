@@ -58,11 +58,23 @@ class FuncaoController extends Controller
 
     // Atualiza uma função existente
     public function atualizarFuncao(
-        Request $request,
-        int $id
+        Request $request
     ): JsonResponse
-    {
-        $funcao = Funcoes::find($id);
+    {   
+        $dados = $request->validate([
+            'id' => [
+                'integer',
+                'required'
+            ],
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:funcoes,nome'
+            ],
+            'administrador' => ['sometimes', 'boolean']
+        ]);
+        $funcao = Funcoes::find($dados['id']);
 
         if ($funcao === null) {
             return response()->json([
@@ -77,7 +89,7 @@ class FuncaoController extends Controller
                 'string',
                 'max:255',
                 Rule::unique('funcoes', 'nome')
-                    ->ignore($id, 'id_funcao')
+                    ->ignore($dados['id'], 'id_funcao')
             ],
             'administrador' => ['sometimes', 'boolean']
         ]);
@@ -96,9 +108,14 @@ class FuncaoController extends Controller
 
 
     // Exclui uma função
-    public function deletarFuncao(int $id): JsonResponse
+    public function deletarFuncao(Request $request): JsonResponse
     {
-        $funcao = Funcoes::find($id);
+         $dados = $request->validate([
+            'id' => [
+                'integer',
+                'required'
+            ]]);
+        $funcao = Funcoes::find($dados['id']);
 
         if ($funcao === null) {
             return response()->json([

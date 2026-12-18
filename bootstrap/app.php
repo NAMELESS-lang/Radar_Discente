@@ -15,7 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/funcao.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+         $middleware->validateCsrfTokens(except: [
+        'cadastrarfuncao',
+        'atualizarfuncao',
+        'deletarfuncao'
+    ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
