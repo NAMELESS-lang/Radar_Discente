@@ -96,10 +96,9 @@ class UsuarioController extends Controller
     // Atualiza os dados de um usuário
     public function atualizarUsuario(
         Request $request,
-        int $id
     ): JsonResponse
     {
-        $usuario = Usuario::find($id);
+        $usuario = Usuario::find($request->id);
 
         if ($usuario === null) {
             return response()->json([
@@ -169,9 +168,15 @@ class UsuarioController extends Controller
 
 
     // Exclui um usuário
-    public function deletarUsuario(int $id): JsonResponse
+    public function deletarUsuario(Request $request): JsonResponse
     {
-        $usuario = Usuario::find($id);
+         $dados = $request->validate([
+            'id'=>[
+                'integer',
+                'required'
+            ]
+         ]);
+        $usuario = Usuario::find($dados['id']);
 
         if ($usuario === null) {
             return response()->json([
@@ -180,32 +185,32 @@ class UsuarioController extends Controller
             ], 404);
         }
 
-        // Verifica se o usuário possui registros vinculados
-        if (
-            $usuario->observacoes()->exists() ||
-            $usuario->turmasComoConselheiro()->exists() ||
-            $usuario->cursosCoordenados()->exists() ||
+        // // Verifica se o usuário possui registros vinculados
+        // if (
+        //     $usuario->observacoes()->exists() ||
+        //     $usuario->turmasComoConselheiro()->exists() ||
+        //     $usuario->cursosCoordenados()->exists() ||
 
-            DB::table('professor_disciplina_turma')
-                ->where('id_usuario', $id)->exists() ||
+        //     DB::table('professor_disciplina_turma')
+        //         ->where('id_usuario', $dados['id'])->exists() ||
 
-            DB::table('pre_conselhos')
-                ->where('id_usuario', $id)->exists() ||
+        //     DB::table('pre_conselhos')
+        //         ->where('id_usuario', $dados['id'])->exists() ||
 
-            DB::table('conselhos')
-                ->where('id_usuario', $id)->exists() ||
+        //     DB::table('conselhos')
+        //         ->where('id_usuario', $dados['id'])->exists() ||
 
-            DB::table('fechamentos_semestrais')
-                ->where('id_usuario', $id)->exists() ||
+        //     DB::table('fechamentos_semestrais')
+        //         ->where('id_usuario', $dados['id'])->exists() ||
 
-            DB::table('convites')
-                ->where('escritor', $id)->exists()
-        ) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'O usuário possui registros vinculados!'
-            ], 409);
-        }
+        //     DB::table('convites')
+        //         ->where('escritor', $dados['id'])->exists()
+        // ) {
+        //     return response()->json([
+        //         'sucesso' => false,
+        //         'mensagem' => 'O usuário possui registros vinculados!'
+        //     ], 409);
+        // }
 
         DB::transaction(function () use ($usuario) {
 

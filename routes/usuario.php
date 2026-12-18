@@ -1,7 +1,22 @@
 <?php
 
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::name('usuario.')->group(function () {
+    Route::controller(UsuarioController::class)->group(function () {
+
+        Route::post('/cadastrarusuario', 'cadastrarUsuario')->name('cadastrar');
+
+        Route::put('/atualizarusuario', 'atualizarUsuario')->name('atualizar');
+
+        Route::delete('/deletarusuario', 'deletarUsuario')->name('deletar');
+
+        Route::get('/listarusuarios', 'listarUsuarios')->name('listar');
+
+        Route::get('/buscarusuariopornome', 'buscarNome')->name('buscar_nome');
+
+        Route::get('/buscarusuarioporemail', 'buscarEmail')->name('buscar_email');
+
+    });
 });
