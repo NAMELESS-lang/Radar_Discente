@@ -39,7 +39,7 @@ class InstituicaoEnsinoController extends Controller
         if ($request->hasFile('path')) {
 
             $instituicao->path = $request->file('path')
-                ->store('paths', 'private');
+                ->store('paths', 'public');
         }
 
         $instituicao->save();
@@ -138,9 +138,15 @@ class InstituicaoEnsinoController extends Controller
 
     // Exclui uma instituição
     public function deletarInstituicaoEnsino(
-        int $id
+        Request $request
     ): JsonResponse
     {
+        $dados = $request->validate([
+            'id' => ['required', 'integer', 'min:1']
+        ]);
+
+        $id = $dados['id'];
+
         $instituicao = InstituicaoEnsino::find($id);
 
         if ($instituicao === null) {
@@ -170,7 +176,7 @@ class InstituicaoEnsinoController extends Controller
         // Remove o arquivo da path
         if ($path !== null) {
 
-            Storage::disk('private')->delete($path);
+            Storage::disk('public')->delete($path);
         }
 
         return response()->json([
