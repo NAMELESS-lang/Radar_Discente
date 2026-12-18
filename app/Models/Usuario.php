@@ -24,8 +24,19 @@ class Usuario extends Model
         return $this->belongsTo(InstituicaoEnsino::class, 'id_instituicao_ensino','id_instituicao_ensino');
     }
 
+    // Um usuário possui várias observações
     public function Observacao(): HasMany
     {
         return $this->HasMany(Observacao::class);
+    }
+
+    // Um usuário pode registrar vários pré-conselhos.
+    public function preConselhos(): HasMany
+    {
+        return $this->hasMany(
+            PreConselho::class,
+            'id_usuario',
+            'id_usuario'
+        );
     }
 }
