@@ -77,10 +77,29 @@ class InstituicaoEnsinoController extends Controller
     // Atualiza uma instituição existente
     public function atualizarInstituicaoEnsino(
         Request $request,
-        int $id
     ): JsonResponse
     {
-        $instituicao = InstituicaoEnsino::find($id);
+        $dados = $request->validate([
+            'id' =>[
+                'required',
+                'integer',
+            ],
+
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:instituicao_ensino,nome'
+            ],
+            'path' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048'
+            ]
+        ]);
+
+        $instituicao = InstituicaoEnsino::find($dados['id']);
 
         if ($instituicao === null) {
 
@@ -96,7 +115,7 @@ class InstituicaoEnsinoController extends Controller
                 'string',
                 'max:255',
                 Rule::unique('instituicao_ensino', 'nome')
-                    ->ignore($id, 'id_instituicao_ensino')
+                    ->ignore($dados['id'], 'id_instituicao_ensino')
             ],
             'path' => [
                 'nullable',
@@ -115,7 +134,7 @@ class InstituicaoEnsinoController extends Controller
         if ($request->hasFile('path')) {
 
             $novapath = $request->file('path')
-                ->store('paths', 'private');
+                ->store('paths', 'public');
 
             $instituicao->path = $novapath;
         }
@@ -125,7 +144,7 @@ class InstituicaoEnsinoController extends Controller
         // Exclui a path antiga após salvar a nova
         if ($novapath !== null && $pathAnterior !== null) {
 
-            Storage::disk('private')->delete($pathAnterior);
+            Storage::disk('public')->delete($pathAnterior);
         }
 
         return response()->json([

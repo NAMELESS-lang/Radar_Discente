@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
             $middleware->validateCsrfTokens(except: [
             'cadastrarinstituicaoensino',
-            'deletarinstituicaoensino'
+            'deletarinstituicaoensino',
+            'atualizarinstituicaoensino'
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
