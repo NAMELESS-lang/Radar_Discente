@@ -22,7 +22,7 @@ class InstituicaoEnsinoController extends Controller
                 'max:255',
                 'unique:instituicao_ensino,nome'
             ],
-            'logo' => [
+            'path' => [
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png',
@@ -33,13 +33,13 @@ class InstituicaoEnsinoController extends Controller
         $instituicao = new InstituicaoEnsino();
 
         $instituicao->nome = $dados['nome'];
-        $instituicao->logo = null;
+        $instituicao->path = null;
 
-        // Verifica se uma logo foi enviada
-        if ($request->hasFile('logo')) {
+        // Verifica se uma path foi enviada
+        if ($request->hasFile('path')) {
 
-            $instituicao->logo = $request->file('logo')
-                ->store('logos', 'private');
+            $instituicao->path = $request->file('path')
+                ->store('paths', 'private');
         }
 
         $instituicao->save();
@@ -98,7 +98,7 @@ class InstituicaoEnsinoController extends Controller
                 Rule::unique('instituicao_ensino', 'nome')
                     ->ignore($id, 'id_instituicao_ensino')
             ],
-            'logo' => [
+            'path' => [
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png',
@@ -108,24 +108,24 @@ class InstituicaoEnsinoController extends Controller
 
         $instituicao->nome = $dados['nome'];
 
-        $logoAnterior = $instituicao->logo;
-        $novaLogo = null;
+        $pathAnterior = $instituicao->path;
+        $novapath = null;
 
-        // Verifica se uma nova logo foi enviada
-        if ($request->hasFile('logo')) {
+        // Verifica se uma nova path foi enviada
+        if ($request->hasFile('path')) {
 
-            $novaLogo = $request->file('logo')
-                ->store('logos', 'private');
+            $novapath = $request->file('path')
+                ->store('paths', 'private');
 
-            $instituicao->logo = $novaLogo;
+            $instituicao->path = $novapath;
         }
 
         $instituicao->save();
 
-        // Exclui a logo antiga após salvar a nova
-        if ($novaLogo !== null && $logoAnterior !== null) {
+        // Exclui a path antiga após salvar a nova
+        if ($novapath !== null && $pathAnterior !== null) {
 
-            Storage::disk('private')->delete($logoAnterior);
+            Storage::disk('private')->delete($pathAnterior);
         }
 
         return response()->json([
@@ -163,14 +163,14 @@ class InstituicaoEnsinoController extends Controller
             ], 409);
         }
 
-        $logo = $instituicao->logo;
+        $path = $instituicao->path;
 
         $instituicao->delete();
 
-        // Remove o arquivo da logo
-        if ($logo !== null) {
+        // Remove o arquivo da path
+        if ($path !== null) {
 
-            Storage::disk('private')->delete($logo);
+            Storage::disk('private')->delete($path);
         }
 
         return response()->json([
@@ -218,24 +218,24 @@ class InstituicaoEnsinoController extends Controller
     }
 
 
-    // Disponibiliza a logo armazenada no disco privado
-    public function exibirLogo(int $id)
+    // Disponibiliza a path armazenada no disco privado
+    public function exibirpath(int $id)
     {
         $instituicao = InstituicaoEnsino::find($id);
 
         if (
             $instituicao === null ||
-            $instituicao->logo === null ||
-            !Storage::disk('private')->exists($instituicao->logo)
+            $instituicao->path === null ||
+            !Storage::disk('private')->exists($instituicao->path)
         ) {
 
             return response()->json([
                 'sucesso' => false,
-                'mensagem' => 'Logo não encontrada!'
+                'mensagem' => 'path não encontrada!'
             ], 404);
         }
 
         return Storage::disk('private')
-            ->response($instituicao->logo);
+            ->response($instituicao->path);
     }
 }

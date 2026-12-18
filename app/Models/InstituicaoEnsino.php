@@ -13,7 +13,7 @@ class InstituicaoEnsino extends Model
 
     protected $fillable = [
         'nome',
-        'logo'
+        'path'
     ];
 
 
