@@ -28,4 +28,14 @@ class Usuario extends Model
     {
         return $this->HasMany(Observacao::class);
     }
+
+    // Um usuário pode registrar vários fechamentos semestrais.
+    public function fechamentosSemestrais(): HasMany
+    {
+        return $this->hasMany(
+            FechamentoSemestral::class,
+            'id_usuario',
+            'id_usuario'
+        );
+    }
 }
