@@ -21,8 +21,8 @@ class ConviteController extends Controller
         $convite->assinatura = $dados['assinatura'];
 
         // Identifica automaticamente o autor do convite
-        $convite->escritor = auth()->id();
-
+        // $convite->escritor = auth()->id();
+        $convite->escritor = 2;
         $convite->save();
 
         return response()->json([
@@ -53,12 +53,15 @@ class ConviteController extends Controller
 
 
     // Atualiza um convite existente
-    public function atualizarConvite(
-        Request $request,
-        int $id
-    ): JsonResponse
+    public function atualizarConvite(Request $request): JsonResponse
     {
-        $convite = Convite::find($id);
+        $dados = $this->validarDados($request);
+
+        $dadosId = $request->validate([
+            'id' => ['required', 'integer', 'min:1']
+        ]);
+
+        $convite = Convite::find($dadosId['id']);
 
         if ($convite === null) {
             return response()->json([
@@ -66,8 +69,6 @@ class ConviteController extends Controller
                 'mensagem' => 'Convite não encontrado!'
             ], 404);
         }
-
-        $dados = $this->validarDados($request);
 
         $convite->titulo = $dados['titulo'];
         $convite->texto = $dados['texto'];
