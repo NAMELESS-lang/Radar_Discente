@@ -49,12 +49,14 @@ class DisciplinaController extends Controller
 
 
     // Atualiza uma disciplina existente
-    public function atualizarDisciplina(
-        Request $request,
-        int $id
-    ): JsonResponse
+    public function atualizarDisciplina(Request $request): JsonResponse
     {
-        $disciplina = Disciplina::find($id);
+        $dados = $this->validarDados($request);
+        $dadosId = $request->validate([
+            'id' => ['required', 'integer', 'min:1']
+        ]);
+
+        $disciplina = Disciplina::find($dadosId['id']);
 
         if ($disciplina === null) {
             return response()->json([
@@ -63,7 +65,6 @@ class DisciplinaController extends Controller
             ], 404);
         }
 
-        $dados = $this->validarDados($request, $id);
 
         $disciplina->nome = $dados['nome'];
 
@@ -78,9 +79,12 @@ class DisciplinaController extends Controller
 
 
     // Exclui uma disciplina
-    public function deletarDisciplina(int $id): JsonResponse
+    public function deletarDisciplina(Request $request): JsonResponse
     {
-        $disciplina = Disciplina::find($id);
+        $dadosId = $request->validate([
+            'id' => ['required', 'integer', 'min:1']
+        ]);
+        $disciplina = Disciplina::find($dadosId['id']);
 
         if ($disciplina === null) {
             return response()->json([
