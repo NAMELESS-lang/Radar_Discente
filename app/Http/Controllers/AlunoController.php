@@ -52,12 +52,13 @@ class AlunoController extends Controller
 
 
     // Atualiza os dados de um aluno
-    public function atualizarAluno(
-        Request $request,
-        int $id
-    ): JsonResponse
+    public function atualizarAluno(Request $request): JsonResponse
     {
-        $aluno = Aluno::find($id);
+        $dados = $this->validarDados($request);
+        $dadosId = $request->validate([
+            'id' =>['integer','min:1','required']
+        ]);
+        $aluno = Aluno::find($dadosId['id']);
 
         if ($aluno === null) {
             return response()->json([
@@ -66,7 +67,6 @@ class AlunoController extends Controller
             ], 404);
         }
 
-        $dados = $this->validarDados($request, $id);
 
         $aluno->nome = $dados['nome'];
         $aluno->matricula = $dados['matricula'];
@@ -82,15 +82,18 @@ class AlunoController extends Controller
         return response()->json([
             'sucesso' => true,
             'mensagem' => 'Aluno atualizado com sucesso!',
-            'dados' => $aluno->load('turma')
+            'dados' => $aluno
         ], 200);
     }
 
 
     // Exclui um aluno
-    public function deletarAluno(int $id): JsonResponse
+    public function deletarAluno(Request $request): JsonResponse
     {
-        $aluno = Aluno::find($id);
+        $dadosId = $request->validate([
+            'id' =>['integer','min:1','required']
+        ]);
+        $aluno = Aluno::find($dadosId['id']);
 
         if ($aluno === null) {
             return response()->json([
@@ -218,22 +221,7 @@ class AlunoController extends Controller
 
 
     // Validação utilizada no cadastro e na atualização
-    private function validarDados(
-        Request $request,
-        ?int $id = null
-    ): array
-    {
-        // Impede o cadastro de matrículas duplicadas
-        $matriculaUnica = Rule::unique(
-            'alunos',
-            'matricula'
-        );
-
-        // Ignora o próprio aluno durante a atualização
-        if ($id !== null) {
-            $matriculaUnica->ignore($id, 'id_aluno');
-        }
-
+    private function validarDados(Request $request):array{
         return $request->validate([
 
             'nome' => [
@@ -244,8 +232,7 @@ class AlunoController extends Controller
 
             'matricula' => [
                 'required',
-                'digits_between:1,30',
-                $matriculaUnica
+                'digits_between:1,30'
             ],
 
             'foto' => [
