@@ -3,23 +3,41 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\belongsTo;
 
 class Curso extends Model
 {
+    protected $table = 'cursos';
 
     protected $primaryKey = 'id_curso';
 
-     // Representa a relação 1:N. Um curso possui várias turmas
-    public function Turmas(): HasMany
+    protected $fillable = [
+        'nome',
+        'id_coordenador'
+    ];
+
+
+    // Relacionamento 1:1.
+    // Um curso possui um coordenador.
+    public function coordenador(): BelongsTo
     {
-        return $this->hasMany(Turma::class);
+        return $this->belongsTo(
+            Usuario::class,
+            'id_coordenador',
+            'id_usuario'
+        );
     }
 
-    // Representa o 1:1. Um usuário coordena um curso
-    public function Coordenador(): belongsTo
+
+    // Relacionamento 1:N.
+    // Um curso possui várias turmas.
+    public function turmas(): HasMany
     {
-        return $this->belongsTo(Usuario::class, 'id_coordenador','id_usuario');
+        return $this->hasMany(
+            Turma::class,
+            'id_curso',
+            'id_curso'
+        );
     }
 }
