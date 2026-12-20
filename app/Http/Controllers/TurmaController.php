@@ -61,12 +61,13 @@ class TurmaController extends Controller
 
 
     // Atualiza os dados de uma turma
-    public function atualizarTurma(
-        Request $request,
-        int $id
-    ): JsonResponse
+    public function atualizarTurma(Request $request): JsonResponse
     {
-        $turma = Turma::find($id);
+        $dados = $this->validarDados($request);
+        $dadosId = $request->validate([
+              'id' => ['integer', 'min:1', 'required']
+        ]);
+        $turma = Turma::find($dadosId['id']);
 
         if ($turma === null) {
             return response()->json([
@@ -74,8 +75,6 @@ class TurmaController extends Controller
                 'mensagem' => 'Turma não encontrada!'
             ], 404);
         }
-
-        $dados = $this->validarDados($request, $id);
 
         $turma->nome = $dados['nome'];
         $turma->numero = $dados['numero'];
@@ -98,9 +97,12 @@ class TurmaController extends Controller
 
 
     // Exclui uma turma
-    public function deletarTurma(int $id): JsonResponse
-    {
-        $turma = Turma::find($id);
+    public function deletarTurma(Request $request): JsonResponse
+    {   
+        $dados = $request->validate([
+            "id" => ['integer', 'min:1', 'required']
+        ]);
+        $turma = Turma::find($dados['id']);
 
         if ($turma === null) {
             return response()->json([
@@ -215,22 +217,7 @@ class TurmaController extends Controller
 
 
     // Validação utilizada no cadastro e na atualização
-    private function validarDados(
-        Request $request,
-        ?int $id = null
-    ): array
-    {
-        // Um usuário pode ser conselheiro de apenas uma turma
-        $conselheiroUnico = Rule::unique(
-            'turmas',
-            'id_conselheiro'
-        );
-
-        // Ignora a própria turma durante a atualização
-        if ($id !== null) {
-            $conselheiroUnico->ignore($id, 'id_turma');
-        }
-
+    private function validarDados(Request $request):array{
         return $request->validate([
 
             'nome' => [
@@ -254,12 +241,6 @@ class TurmaController extends Controller
             'id_conselheiro' => [
                 'required',
                 'integer',
-                $conselheiroUnico,
-                Rule::exists('usuarios', 'id_usuario')
-                    ->where(
-                        'id_instituicao_ensino',
-                        $request->input('id_instituicao_ensino')
-                    )
             ],
 
             'id_instituicao_ensino' => [
