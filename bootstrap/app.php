@@ -29,7 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'deletarfuncao',
             'cadastrarusuario',
             'atualizarusuario',
-            'deletarusuario'
+            'deletarusuario',
+            'cadastrarconvite',
+            'atualizarconvite',
+            'deletarconvite',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
