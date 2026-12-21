@@ -16,11 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
             ->group(base_path('routes/instituicao_ensino.php'));
         }
     )
+    ->withRouting(
+        web: __DIR__.'/../routes/funcao.php',
+    )
     ->withMiddleware(function (Middleware $middleware): void {
             $middleware->validateCsrfTokens(except: [
             'cadastrarinstituicaoensino',
             'deletarinstituicaoensino',
-            'atualizarinstituicaoensino'
+            'atualizarinstituicaoensino',
+            'cadastrarfuncao',
+            'atualizarfuncao',
+            'deletarfuncao'
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
