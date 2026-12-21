@@ -54,10 +54,15 @@ class Usuario extends Authenticatable
         )->withTimestamps();
     }
 
+<<<<<<< HEAD
 
     // Relacionamento 1:N.
     // Um usuário pertence a uma instituição de ensino.
     public function instituicaoEnsino(): BelongsTo
+=======
+    // Um usuário possui várias observações
+    public function Observacao(): HasMany
+>>>>>>> funcionalidade_pre_conselho
     {
         return $this->belongsTo(
             InstituicaoEnsino::class,
@@ -66,6 +71,7 @@ class Usuario extends Authenticatable
         );
     }
 
+<<<<<<< HEAD
 
     // Relacionamento 1:N.
     // Um usuário pode registrar várias observações.
@@ -118,3 +124,15 @@ class Usuario extends Authenticatable
         return $this->turmasComoConselheiro()->exists();
     }
 }
+=======
+    // Um usuário pode registrar vários pré-conselhos.
+    public function preConselhos(): HasMany
+    {
+        return $this->hasMany(
+            PreConselho::class,
+            'id_usuario',
+            'id_usuario'
+        );
+    }
+}
+>>>>>>> funcionalidade_pre_conselho
