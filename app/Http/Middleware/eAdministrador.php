@@ -19,6 +19,13 @@ class eAdministrador
         // Se o usuário não é admin, redireciona para página home
         $user = Auth::user();
         if(!$user->eAdministrador()){
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'sucesso' => false,
+                    'mensagem' => 'Usuário não possui permissões administrativas!'
+                ], 403);
+        }
+
             return redirect('/home');
         }
             return $next($request);
