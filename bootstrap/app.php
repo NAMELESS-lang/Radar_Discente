@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/usuario.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         using: function() {
@@ -41,7 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'deletarturma',
             'cadastraraluno',
             'atualizaraluno',
-            'deletaraluno'
+            'deletaraluno',
+            'cadastrardisciplina',
+            'atualizardisciplina',
+            'deletardisciplina',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
