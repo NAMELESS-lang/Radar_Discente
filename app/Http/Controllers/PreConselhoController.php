@@ -23,8 +23,8 @@ class PreConselhoController extends Controller
         $preConselho->encaminhamentos = $dados['encaminhamentos'];
 
         // Identifica automaticamente o usuário responsável
-        $preConselho->id_usuario = auth()->id();
-
+        // $preConselho->id_usuario = auth()->id();
+        $preConselho->id_usuario = 2;
         $preConselho->save();
 
         return response()->json([
@@ -63,12 +63,14 @@ class PreConselhoController extends Controller
 
 
     // Atualiza um pré-conselho existente
-    public function atualizarPreConselho(
-        Request $request,
-        int $id
-    ): JsonResponse
+    public function atualizarPreConselho(Request $request): JsonResponse
     {
-        $preConselho = PreConselho::find($id);
+        $dados = $this->validarDados($request);
+        $dadosId = $request->validate([
+            'id' => ['integer', 'min:1', 'required']
+        ]);
+
+        $preConselho = PreConselho::find($dadosId['id']);
 
         if ($preConselho === null) {
             return response()->json([
@@ -77,15 +79,14 @@ class PreConselhoController extends Controller
             ], 404);
         }
 
-        // Somente o responsável pode atualizar o registro
-        if ((int) $preConselho->id_usuario !== (int) auth()->id()) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Você não possui permissão para atualizar este pré-conselho!'
-            ], 403);
-        }
+        // // Somente o responsável pode atualizar o registro
+        // if ((int) $preConselho->id_usuario !== (int) auth()->id()) {
+        //     return response()->json([
+        //         'sucesso' => false,
+        //         'mensagem' => 'Você não possui permissão para atualizar este pré-conselho!'
+        //     ], 403);
+        // }
 
-        $dados = $this->validarDados($request);
 
         $preConselho->data = $dados['data'];
         $preConselho->comentarios = $dados['comentarios'];
@@ -102,9 +103,12 @@ class PreConselhoController extends Controller
 
 
     // Exclui um pré-conselho
-    public function deletarPreConselho(int $id): JsonResponse
+    public function deletarPreConselho(Request $request): JsonResponse
     {
-        $preConselho = PreConselho::find($id);
+        $dados = $request->validate([
+            'id' => ['integer', 'min:1', 'required']
+        ]);
+        $preConselho = PreConselho::find($dados['id']);
 
         if ($preConselho === null) {
             return response()->json([
@@ -113,13 +117,13 @@ class PreConselhoController extends Controller
             ], 404);
         }
 
-        // Somente o responsável pode excluir o registro
-        if ((int) $preConselho->id_usuario !== (int) auth()->id()) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Você não possui permissão para excluir este pré-conselho!'
-            ], 403);
-        }
+        // // Somente o responsável pode excluir o registro
+        // if ((int) $preConselho->id_usuario !== (int) auth()->id()) {
+        //     return response()->json([
+        //         'sucesso' => false,
+        //         'mensagem' => 'Você não possui permissão para excluir este pré-conselho!'
+        //     ], 403);
+        // }
 
         try {
 
