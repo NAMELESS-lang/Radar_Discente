@@ -3,21 +3,46 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\belongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Observacao extends Model
 {
+    protected $table = 'observacoes';
+
     protected $primaryKey = 'id_observacao';
 
-    // Define o relacionamento 1:N. Várias observações pertencem a um aluno
-    public function Aluno(): belongsTo
+    protected $fillable = [
+        'descricao',
+        'data',
+        'id_aluno',
+        'id_observador'
+    ];
+
+    protected $casts = [
+        'data' => 'date:Y-m-d'
+    ];
+
+
+    // Relacionamento 1:N.
+    // Várias observações pertencem a um aluno.
+    public function aluno(): BelongsTo
     {
-        return $this->belongsTo(Aluno::class, 'id_aluno','id_aluno');
+        return $this->belongsTo(
+            Aluno::class,
+            'id_aluno',
+            'id_aluno'
+        );
     }
 
-    // Define o relacionamento 1:N. Várias observações são feitas por um usuario
-    public function Usuario(): belongsTo
+
+    // Relacionamento 1:N.
+    // Várias observações são registradas por um usuário.
+    public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'id_usuario','id_usuario');
+        return $this->belongsTo(
+            Usuario::class,
+            'id_observador',
+            'id_usuario'
+        );
     }
 }
