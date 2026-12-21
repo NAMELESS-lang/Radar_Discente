@@ -33,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'cadastrarconvite',
             'atualizarconvite',
             'deletarconvite',
+            'cadastrarcurso',
+            'atualizarcurso',
+            'deletarcurso',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
