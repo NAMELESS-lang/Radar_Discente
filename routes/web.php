@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
 Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 
     // Páginas de Administrador
@@ -42,5 +41,4 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
             return view('welcome');
         })->name('pre_conselhos');
 });
-
 });
