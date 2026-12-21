@@ -3,7 +3,7 @@
 use App\Http\Controllers\TurmaController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('turma.')->group(function () {
+Route::name('turma.')->middleware(['auth','eAdministrador'])->group(function () {
     Route::controller(TurmaController::class)->group(function () {
 
         Route::post('/cadastrarturma', 'cadastrarTurma')->name('cadastrar');

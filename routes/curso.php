@@ -3,7 +3,7 @@
 use App\Http\Controllers\CursoController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('curso.')->group(function () {
+Route::name('curso.')->middleware(['auth','eAdministrador'])->group(function () {
     Route::controller(CursoController::class)->group(function () {
 
         Route::post('/cadastrarcurso', 'cadastrarCurso')->name('cadastrar');

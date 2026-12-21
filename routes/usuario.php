@@ -3,7 +3,7 @@
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('usuario.')->group(function () {
+Route::name('usuario.')->middleware(['auth','eAdministrador'])->group(function () {
     Route::controller(UsuarioController::class)->group(function () {
 
         Route::post('/cadastrarusuario', 'cadastrarUsuario')->name('cadastrar');

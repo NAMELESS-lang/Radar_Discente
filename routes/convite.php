@@ -3,7 +3,7 @@
 use App\Http\Controllers\ConviteController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('convite.')->group(function () {
+Route::name('convite.')->middleware(['auth','eAdministrador'])->group(function () {
     Route::controller(ConviteController::class)->group(function () {
 
         Route::post('/cadastrarconvite', 'cadastrarConvite')->name('cadastrar');
