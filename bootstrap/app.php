@@ -39,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'cadastrarturma',
             'atualizarturma',
             'deletarturma',
+            'cadastraraluno',
+            'atualizaraluno',
+            'deletaraluno'
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
