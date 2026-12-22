@@ -4,46 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="stylesheet" href="../css/bootstrap.css">
+    <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
 </head>
 <body>
-    <main>
+    <main class="d-flex justify-content-center align-items-center min-vh-100">
         <div class="container">
-        <div class="row">
-            // Logo
-            <div class="col-12">
-                <img class="img-fluid rounded" src="/sports-q-c-140-140-3.jpg" alt="Bike"/>
+        <div class="row justify-content-center">
+            <!-- Logo -->
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+                <img class="rounded mx-auto d-block w-25"  src="{{ asset('img/logo.png') }}" alt="Logo do sistema radar discente"/>
             </div>
         </div>
-            // Caixa de mensagem
+
+        <!-- Caixa de mensagem -->
         <div class="row">
-            <div class="col-12">
-                <div class="alert theme-warning" role="alert">
+            @if(session('mensagem'))
+             <div class="col-12 d-flex justify-content-center">
+                <div class="alert alert-dismissible alert-danger col-12 col-sm-10 col-md-8 col-lg-6">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <p class="mb-0">{{ session('mensagem') }}</p>
+                    </div>
+                </div>
+            @endif
+        </div>
+        <!-- Formulário -->
+        <div class="row">
+            <div class="col-12 d-flex justify-content-center">
+               <form class="col-12 col-sm-10 col-md-8 col-lg-6" method="POST" action="{{ route('acesso.login') }}">
+                @csrf
+                <fieldset>
                     <div>
-                        <h4 class="alert-heading mb-2">Warning!</h4>
-                        <p>Best check yo self, you're not looking too good. Nulla vitae elit libero, a pharetra augue. Praesent commodo cursus magna, <a href="#" class="alert-link">vel scelerisque nisl consectetur et</a>.</p>
+                        <label for="email" class="form-label mt-4" ><h5>Email</h5></label>
+                        <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Digite seu e-mail">
                     </div>
-                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <div>
+                        <label for="password" class="form-label mt-4"><h5>Senha</h5></label>
+                        <input type="password" class="form-control" name="password" id="exampleInputPassword1" placeholder="Digite a sua senha" autocomplete="off">
                     </div>
-            </div>
-        </div>
-        // Formulário
-        <div class="row">
-            <div class="col-12">
-                <form class="vstack gap-5">
-                <div class="form-field">
-                    <label for="exampleInputEmail1" class="form-label">Email address</label>
-                    <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter email">
-                    <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
-                </div>
-                <div class="form-field">
-                    <label for="exampleInputPassword1" class="form-label">Password</label>
-                    <input type="password" class="form-control" id="exampleInputPassword1" placeholder="Password" autocomplete="off">
-                </div>
-                </form>
+                    <div class="d-flex justify-content-center mt-3">
+                        <button class="btn btn-lg btn-primary" type="submit">Login</button>
+                    </div>
+                </fieldset>
+               </form>
             </div>
         </div>
         </div>
     </main>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js" integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq" crossorigin="anonymous"></script>
 </html>

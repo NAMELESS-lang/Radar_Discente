@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 Route::name('acesso.')->group(function () {
     Route::controller(LoginController::class)->group(function () {
 
-        Route::get('/paginalogin')->name('paginalogin');
+        Route::view('/paginalogin', 'pagina_login', ['mensagem'=>'']);
 
         Route::post('/login', 'authenticate')->name('login');
 

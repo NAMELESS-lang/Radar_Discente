@@ -19,14 +19,11 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-
-            return redirect('/home');
+            dd(Auth::user());
+            // return redirect('/home');
         }
 
-        return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Login ou senha inválidos!'
-            ], 400);
+       return redirect('/paginalogin')->with('mensagem', 'E-mail ou senha inválidos!');
     }
 
     public function logout(Request $request){
