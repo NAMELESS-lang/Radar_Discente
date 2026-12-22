@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\eAdministrador;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withRouting(
-        web: [__DIR__.'/../routes/login.php',__DIR__.'/../routes/usuario.php',__DIR__.'/../routes/web.php'],
+        web: [__DIR__.'/../routes/login.php',__DIR__.'/../routes/usuario.php',__DIR__.'/../routes/web.php',__DIR__.'/../routes/funcoes.php'],
     )
     ->withMiddleware(function (Middleware $middleware): void {
             $middleware->validateCsrfTokens(except: [
@@ -51,7 +52,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 'atualizarobservacao',
                 'deletarobservacao'
         ]);
+        $middleware->alias([
+        'eAdministrador' => \App\Http\Middleware\eAdministrador::class,
+        'eConselheiroDaTurma' => \App\Http\Middleware\eConselheiroDaTurma::class,
+    ]);
     })
+    
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

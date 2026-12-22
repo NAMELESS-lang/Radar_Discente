@@ -165,15 +165,18 @@ class FuncaoController extends Controller
         ], 200);
     }
 
+    public function gerenciarFuncoes()
+    {
+        return view('pagina_funcoes', [
+            'funcoes' => $this->listarFuncoes()
+        ]);
+    }
 
     // Lista as funções de maneira paginada
-    public function listarFuncoes(): JsonResponse
+    public function listarFuncoes()
     {
         $funcoes = Funcoes::orderBy('nome')->paginate(10);
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $funcoes
-        ], 200);
+        return $funcoes;
     }
 }

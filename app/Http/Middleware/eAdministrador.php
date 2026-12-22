@@ -24,9 +24,9 @@ class eAdministrador
                     'sucesso' => false,
                     'mensagem' => 'Usuário não possui permissões administrativas!'
                 ], 403);
-        }
-
+        }else{
             return redirect('/home');
+        }
         }
             return $next($request);
     }

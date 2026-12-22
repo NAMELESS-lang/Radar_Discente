@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield ('tituloPagina')</title>
     <link rel="stylesheet" href="../css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 </head>
 <body>
     <main>
@@ -27,6 +28,7 @@
                             <a class="dropdown-item" href="#">Observações</a>
                             @if(Auth::user()->eAdministrador())
                                 <a class="dropdown-item" href="#">Usuários</a>
+                                <a class="dropdown-item" href="{{ route('gerenciar.funcoes') }}">Funções</a>
                                 <a class="dropdown-item" href="#">Alunos</a>
                                 <a class="dropdown-item" href="#">Turmas</a>
                                 <a class="dropdown-item" href="#">Convites</a>

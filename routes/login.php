@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
+
 Route::name('acesso.')->group(function () {
     Route::controller(LoginController::class)->group(function () {
 

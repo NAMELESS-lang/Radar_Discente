@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\FuncaoController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\eAdministrador;
+
 
 Route::view('/home','base')->name('home');
 
@@ -20,9 +23,7 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
             return view('welcome');
         })->name('instituicoes');
 
-        Route::get('/gerenciarfuncoes', function () {
-            return view('welcome');
-        })->name('funcoes');
+        Route::get('/gerenciarfuncoes', [FuncaoController::class,'gerenciarFuncoes'])->name('funcoes');
 
         Route::get('/gerenciarchamados', function () {
             return view('welcome');
