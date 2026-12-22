@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+Route::view('/home','base')->name('home');
+
 Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 
     // Páginas de Administrador

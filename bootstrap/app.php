@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withRouting(
-        web: __DIR__.'/../routes/login.php',
+        web: [__DIR__.'/../routes/login.php',__DIR__.'/../routes/usuario.php',__DIR__.'/../routes/web.php'],
     )
     ->withMiddleware(function (Middleware $middleware): void {
             $middleware->validateCsrfTokens(except: [
