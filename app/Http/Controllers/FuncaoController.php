@@ -161,6 +161,7 @@ class FuncaoController extends Controller
 
         return response()->json([
             'sucesso' => true,
+            'mensagem' => 'Buscado com sucesso!',
             'dados' => $funcoes
         ], 200);
     }
@@ -175,7 +176,7 @@ class FuncaoController extends Controller
     // Lista as funções de maneira paginada
     public function listarFuncoes()
     {
-        $funcoes = Funcoes::orderBy('nome')->paginate(10);
+        $funcoes = Funcoes::orderBy('nome')->paginate(5);
 
         return $funcoes;
     }

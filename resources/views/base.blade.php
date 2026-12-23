@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield ('tituloPagina')</title>
-    <link rel="stylesheet" href="../css/bootstrap.css">
+    <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -47,15 +47,7 @@
 
     <div class="container">
         <!-- Mensagem -->
-        <div class="row">
-             @if(session('mensagem'))
-             <div class="col-12 d-flex justify-content-center">
-                <div class="alert alert-dismissible alert-danger col-12 col-sm-10 col-md-8 col-lg-6">
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    <p class="mb-0">{{ session('mensagem') }}</p>
-                    </div>
-                </div>
-            @endif
+        <div id="rowMensagem" class="row mt-3">
         </div>
 
         <!-- Conteúdo principal -->
@@ -74,4 +66,8 @@
     </main>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script> 
+@yield('scripts')
+</script>
 </html>
