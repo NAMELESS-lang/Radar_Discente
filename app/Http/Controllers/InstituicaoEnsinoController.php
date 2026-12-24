@@ -231,15 +231,12 @@ class InstituicaoEnsinoController extends Controller
 
 
     // Lista as instituições de maneira paginada
-    public function listarInstituicaoEnsino(): JsonResponse
+    public function listarInstituicaoEnsino()
     {
         $instituicoes = InstituicaoEnsino::orderBy('nome')
             ->paginate(10);
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $instituicoes
-        ], 200);
+        return $instituicoes;
     }
 
 
@@ -262,5 +259,11 @@ class InstituicaoEnsinoController extends Controller
 
         return Storage::disk('private')
             ->response($instituicao->path);
+    }
+
+    public function gerenciarInstituicaoEnsino(){
+         return view('pagina_instituicoes_ensino', [
+            'instituicoes' => $this->listarInstituicaoEnsino()
+        ]);
     }
 }

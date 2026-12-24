@@ -33,7 +33,7 @@
                                 <a class="dropdown-item" href="#">Turmas</a>
                                 <a class="dropdown-item" href="#">Convites</a>
                                 <a class="dropdown-item" href="#">Conselhos</a>
-                                <a class="dropdown-item" href="#">Instituição de Ensino</a>
+                                <a class="dropdown-item" href="{{ route('gerenciar.instituicoes') }}">Instituição de Ensino</a>
                             @endif
                     </li>
                 </ul>

@@ -3,7 +3,7 @@
 use App\Http\Controllers\InstituicaoEnsinoController;
 use Illuminate\Support\Facades\Route;
 
-Route::name('instituicaoEnsino.')->middleware(['auth','eAdministrador'])->group(function () {
+Route::name('instituicao.')->middleware(['auth','eAdministrador'])->group(function () {
    Route::controller(InstituicaoEnsinoController::class)->group(function () {
     Route::post('/cadastrarinstituicaoensino', 'cadastrarInstituicaoEnsino')->name('cadastrar');
     Route::put('/atualizarinstituicaoensino', 'atualizarInstituicaoEnsino')->name('atualizar');
