@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DisciplinaController;
 use App\Http\Controllers\FuncaoController;
 use App\Http\Controllers\InstituicaoEnsinoController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,8 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
         Route::get('/gerenciarchamados', function () {
             return view('welcome');
         })->name('chamados');
+
+        Route::get('/gerenciardiscplinas', [DisciplinaController::class,'gerenciarDisciplina'])->name('disciplinas');
 
         Route::get('/gerenciarobservacoes', function () {
             return view('welcome');

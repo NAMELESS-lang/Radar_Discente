@@ -148,15 +148,16 @@ class DisciplinaController extends Controller
 
 
     // Lista todas as disciplinas de maneira paginada
-    public function listarDisciplinas(): JsonResponse
+    public function listarDisciplinas()
     {
         $disciplinas = Disciplina::orderBy('nome')
             ->paginate(10);
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $disciplinas
-        ], 200);
+        return $disciplinas;
+    }
+
+    public function gerenciarDisciplina(){
+        return view('pagina_disciplinas',['disciplinas'=>$this->listarDisciplinas()]);
     }
 
 
