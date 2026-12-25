@@ -48,7 +48,6 @@
 
     <div class="container">
         <div id="rowMensagem" class="row mt-3">
-            @yield('divMensagem')
             @if(session('mensagem'))
 
                 <div class="col-12 d-flex justify-content-center mt-3">
