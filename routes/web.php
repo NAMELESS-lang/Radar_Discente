@@ -3,6 +3,7 @@
 use App\Http\Controllers\DisciplinaController;
 use App\Http\Controllers\FuncaoController;
 use App\Http\Controllers\InstituicaoEnsinoController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\eAdministrador;
 
@@ -39,9 +40,7 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
             return view('welcome');
         })->name('cursos');
 
-        Route::get('/gerenciarusuarios', function () {
-            return view('welcome');
-        })->name('usuarios');
+        Route::get('/gerenciarusuarios', [UsuarioController::class,'gerenciarUsuario'])->name('usuarios');
 
         Route::get('/gerenciarpreconselhos', function () {
             return view('welcome');
