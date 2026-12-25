@@ -5,37 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Funcoes;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class FuncaoController extends Controller
 {
     // Cadastra uma nova função
-    public function cadastrarFuncao(Request $request): JsonResponse
+    public function cadastrarFuncao(Request $request): RedirectResponse
     {
         $dados = $request->validate([
-            'nome' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:funcoes,nome'
-            ],
+            'nome' => ['required', 'string', 'max:255', 'unique:funcoes,nome'],
             'administrador' => ['sometimes', 'boolean']
         ]);
 
         $funcao = new Funcoes();
-
         $funcao->nome = $dados['nome'];
         $funcao->administrador = $request->boolean('administrador');
-
         $funcao->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Função cadastrada com sucesso!',
-            'dados' => $funcao
-        ], 201);
+        return redirect()->route('gerenciar.funcoes')
+            ->with('mensagem', 'Função cadastrada com sucesso!');
     }
-
 
     // Busca uma função pelo ID para edição
     public function editarFuncao(int $id): JsonResponse
@@ -55,66 +46,44 @@ class FuncaoController extends Controller
         ], 200);
     }
 
-
     // Atualiza uma função existente
-    public function atualizarFuncao(
-        Request $request
-    ): JsonResponse
-    {   
+    public function atualizarFuncao(Request $request): RedirectResponse
+    {
         $dados = $request->validate([
-            'id' => [
-                'integer',
-                'required'
-            ],
-            'nome' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:funcoes,nome'
-            ],
-            'administrador' => ['sometimes', 'boolean']
+            'id' => ['required', 'integer']
         ]);
+
         $funcao = Funcoes::find($dados['id']);
 
         if ($funcao === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Função não encontrada!'
-            ], 404);
+            return redirect()->route('gerenciar.funcoes')
+                ->withErrors(['id' => 'Função não encontrada!']);
         }
 
         $dados = $request->validate([
             'nome' => [
-                'required',
-                'string',
-                'max:255',
+                'required', 'string', 'max:255',
                 Rule::unique('funcoes', 'nome')
-                    ->ignore($dados['id'], 'id_funcao')
+                    ->ignore($funcao->id_funcao, 'id_funcao')
             ],
             'administrador' => ['sometimes', 'boolean']
         ]);
 
         $funcao->nome = $dados['nome'];
         $funcao->administrador = $request->boolean('administrador');
-
         $funcao->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Função atualizada com sucesso!',
-            'dados' => $funcao
-        ], 200);
+        return redirect()->route('gerenciar.funcoes')
+            ->with('mensagem', 'Função atualizada com sucesso!');
     }
-
 
     // Exclui uma função
     public function deletarFuncao(Request $request): JsonResponse
     {
-         $dados = $request->validate([
-            'id' => [
-                'integer',
-                'required'
-            ]]);
+        $dados = $request->validate([
+            'id' => ['required', 'integer']
+        ]);
+
         $funcao = Funcoes::find($dados['id']);
 
         if ($funcao === null) {
@@ -124,7 +93,6 @@ class FuncaoController extends Controller
             ], 404);
         }
 
-        // Impede excluir funções vinculadas a usuários
         if ($funcao->usuarios()->exists()) {
             return response()->json([
                 'sucesso' => false,
@@ -140,33 +108,26 @@ class FuncaoController extends Controller
         ], 200);
     }
 
-
     // Pesquisa funções pelo nome
-    public function buscarFuncaoNome(
-        Request $request
-    ): JsonResponse
+    public function buscarFuncaoNome(Request $request): RedirectResponse
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255']
         ]);
 
-        $funcoes = Funcoes::where(
-            'nome',
-            'like',
-            '%' . $dados['nome'] . '%'
-        )
-        ->orderBy('nome')
-        ->paginate(10)
-        ->withQueryString();
+        $funcoes = Funcoes::where('nome', 'like', '%' . $dados['nome'] . '%')
+            ->orderBy('nome')
+            ->get()
+            ->toArray();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Buscado com sucesso!',
-            'dados' => $funcoes
-        ], 200);
+        return redirect()->route('gerenciar.funcoes')->with([
+            'funcoesBuscadas' => $funcoes,
+            'nomeBuscado' => $dados['nome'],
+            'mensagem' => 'Pesquisa realizada com sucesso!'
+        ]);
     }
 
-    public function gerenciarFuncoes()
+    public function gerenciarFuncoes(): View
     {
         return view('pagina_funcoes', [
             'funcoes' => $this->listarFuncoes()
@@ -176,8 +137,6 @@ class FuncaoController extends Controller
     // Lista as funções de maneira paginada
     public function listarFuncoes()
     {
-        $funcoes = Funcoes::orderBy('nome')->paginate(5);
-
-        return $funcoes;
+        return Funcoes::orderBy('nome')->paginate(5);
     }
 }

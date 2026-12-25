@@ -47,8 +47,36 @@
         </nav>
 
     <div class="container">
-        <!-- Mensagem -->
+        <!-- Mensagens -->
         <div id="rowMensagem" class="row mt-3">
+
+            @yield('divMensagem')
+
+            @if($errors->any())
+
+                <div class="col-12 d-flex justify-content-center mt-3">
+
+                    <div class="alert alert-dismissible alert-danger
+                                col-12 col-md-10 col-lg-8">
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Fechar">
+                        </button>
+
+                        @foreach($errors->all() as $erro)
+
+                            <p class="mb-0">{{ $erro }}</p>
+
+                        @endforeach
+
+                    </div>
+
+                </div>
+
+            @endif
+
         </div>
 
         <!-- Conteúdo principal -->
