@@ -47,7 +47,6 @@
         </nav>
 
     <div class="container">
-        <!-- Mensagens -->
         <div id="rowMensagem" class="row mt-3">
             @yield('divMensagem')
 
@@ -98,7 +97,6 @@
             @endif
 
         </div>
-
         <!-- Conteúdo principal -->
         <div class="row">
             <div class="col-12">

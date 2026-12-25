@@ -1,3 +1,4 @@
+
 @extends('base')
 
 @section('tituloPagina')
@@ -8,6 +9,17 @@
     <a class="nav-link" href="{{ route('home') }}">Início</a>
 @stop
 
+@section('divMensagem')
+    @if(session('mensagem'))
+        <div class="col-12 d-flex justify-content-center mt-3">
+            <div class="alert alert-dismissible alert-success col-12 col-md-10 col-lg-8">
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                <p id="mensagem" class="mb-0">{{ session('mensagem') }}</p>
+            </div>
+        </div>
+    @endif
+@stop
+
 @section('conteudoPrincipal')
 
 <!-- Formulários -->
@@ -16,7 +28,7 @@
     <!-- Cadastro -->
     <div class="col-12 col-md-6">
 
-        <form id="formCadastro">
+        <form id="formCadastro" action="{{ route('disciplina.cadastrar') }}" method="POST">
             @csrf
 
             <fieldset>
@@ -36,10 +48,9 @@
                            required>
                 </div>
 
-
                 <div class="d-grid d-sm-flex gap-2 mt-3">
 
-                    <button type="button"
+                    <button type="submit"
                             id="botaoCadastro"
                             class="btn btn-success">
 
@@ -63,7 +74,7 @@
     <!-- Pesquisa -->
     <div class="col-12 col-md-6">
 
-        <form id="formBusca">
+        <form id="formBusca" action="{{ route('disciplina.buscar_nome') }}" method="GET">
 
             <fieldset>
 
@@ -77,12 +88,15 @@
                     <input type="text"
                            class="form-control"
                            id="nomeBuscar"
+                           name="nome"
+                           value="{{ old('nome', session('nomeBuscado')) }}"
+                           required
                            placeholder="Digite o nome da disciplina">
                 </div>
 
                 <div class="d-grid d-sm-flex gap-2 mt-3">
 
-                    <button type="button"
+                    <button type="submit"
                             id="botaoBuscar"
                             class="btn btn-success">
 
@@ -91,13 +105,8 @@
 
                     </button>
 
-                    <button type="reset"
-                            id="botaoLimparBusca"
-                            class="btn btn-primary">
-
-                        Limpar
-
-                    </button>
+                    <a href="{{ route('gerenciar.disciplinas') }}"
+                       id="botaoLimparBusca" class="btn btn-primary">Limpar</a>
 
                 </div>
 
@@ -110,27 +119,12 @@
 </div>
 
 
-<!-- Resultados da busca -->
-<div class="row mt-4">
-
-    <div id="divBusca" class="col-12 d-none">
-
-    </div>
-
-</div>
-
-
-<!-- Listagem principal -->
-<div class="row mt-4" id="divListagem">
-
+@if(session()->has('disciplinasBuscadas'))
+<div class="row mt-4" id="divBusca">
     <div class="col-12">
-
-        <h4>Disciplinas cadastradas</h4>
-
+        <h4>Disciplinas encontradas</h4>
         <div class="table-responsive">
-
             <table class="table table-hover align-middle">
-
                 <thead>
                     <tr>
                         <th scope="col">#</th>
@@ -138,105 +132,113 @@
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
-                    @forelse($disciplinas as $disciplina)
-
-                        <tr data-id="{{ $disciplina->id_disciplina }}">
-
-                            <!-- ID -->
+                    @forelse(session('disciplinasBuscadas') as $disciplinaBuscada)
+                        <tr data-id="{{ $disciplinaBuscada['id_disciplina'] }}">
                             <th scope="row">
-                                <form id="formEdicaoExclusao-lista-{{ $disciplina->id_disciplina }}"
-                                      class="formEdicaoExclusao" method="post">
-                                    @csrf
-                                </form>
-
-                                <input type="text"
-                                       class="form-control form-control-sm"
-                                       name="id"
-                                       form="formEdicaoExclusao-lista-{{ $disciplina->id_disciplina }}"
-                                       value="{{ $disciplina->id_disciplina }}"
-                                       style="width: 70px;"
-                                       readonly>
-
+                                <input type="text" class="form-control form-control-sm"
+                                       name="id" value="{{ $disciplinaBuscada['id_disciplina'] }}" style="width:70px" readonly>
                             </th>
-
-                            <!-- Nome -->
                             <td>
-
-                                <input type="text"
-                                       class="form-control form-control-sm"
-                                       name="nome"
-                                       form="formEdicaoExclusao-lista-{{ $disciplina->id_disciplina }}"
-                                       value="{{ $disciplina->nome }}"
-                                       style="min-width: 150px;"
-                                       disabled>
-
+                                <input type="text" class="form-control form-control-sm"
+                                       name="nome" value="{{ $disciplinaBuscada['nome'] }}" style="min-width:150px" disabled>
                             </td>
-
-
-                            <!-- Ações -->
                             <td class="text-nowrap">
-
-                                <button type="button"
-                                        class="btn btn-warning btn-sm botaoEditar"
-                                        form="formEdicaoExclusao-lista-{{ $disciplina->id_disciplina }}"
-                                        data-id="{{ $disciplina->id_disciplina }}"
-                                        title="Editar"
-                                        aria-label="Editar">
-
-                                    <i class="bi bi-pencil-square"></i>
-                                    Editar
+                                <button type="button" class="btn btn-warning btn-sm botaoEditar">
+                                    <i class="bi bi-pencil-square"></i> Editar
                                 </button>
-
-                                <button type="button"
-                                        class="btn btn-danger btn-sm botaoExcluir"
-                                        form="formEdicaoExclusao-lista-{{ $disciplina->id_disciplina }}"
-                                        data-id="{{ $disciplina->id_disciplina }}"
-                                        title="Excluir"
-                                        aria-label="Excluir">
-
-                                    <i class="bi bi-trash"></i>
-                                    Excluir
+                                <button type="button" class="btn btn-danger btn-sm botaoExcluir"
+                                        data-id="{{ $disciplinaBuscada['id_disciplina'] }}">
+                                    <i class="bi bi-trash"></i> Excluir
                                 </button>
-
                             </td>
-
                         </tr>
-
                     @empty
+                        <tr><td colspan="3" class="text-center">Nenhuma disciplina encontrada!</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endif
 
-                        <tr>
-                            <td colspan="3" class="text-center">
-                                Nenhuma disciplina cadastrada!
+<div class="row mt-4" id="divListagem">
+    <div class="col-12">
+        <h4>Disciplinas cadastradas</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($disciplinas as $disciplina)
+                        <tr data-id="{{ $disciplina->id_disciplina }}">
+                            <th scope="row">
+                                <input type="text" class="form-control form-control-sm"
+                                       name="id" value="{{ $disciplina->id_disciplina }}" style="width:70px" readonly>
+                            </th>
+                            <td>
+                                <input type="text" class="form-control form-control-sm"
+                                       name="nome" value="{{ $disciplina->nome }}" style="min-width:150px" disabled>
+                            </td>
+                            <td class="text-nowrap">
+                                <button type="button" class="btn btn-warning btn-sm botaoEditar">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm botaoExcluir"
+                                        data-id="{{ $disciplina->id_disciplina }}">
+                                    <i class="bi bi-trash"></i> Excluir
+                                </button>
                             </td>
                         </tr>
-
+                    @empty
+                        <tr><td colspan="3" class="text-center">Nenhuma disciplina cadastrada!</td></tr>
                     @endforelse
-
                 </tbody>
-
             </table>
-
         </div>
-
-        <!-- Paginação -->
         <div class="mt-3">
-
             {{ $disciplinas->links('pagination::bootstrap-5') }}
-
         </div>
-
     </div>
+</div>
 
+<!-- Modal de edição -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="tituloModalEditar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloModalEditar">Editar disciplina</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAtualizacao" action="{{ route('disciplina.atualizar') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="id">
+                    <div>
+                        <label for="nomeEdicao" class="form-label mt-2">Nome da Disciplina</label>
+                        <input type="text" class="form-control" name="nome" id="nomeEdicao" maxlength="255" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="formAtualizacao" class="btn btn-success botaoAtualizar">Atualizar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @stop
 
 @section('scripts')
 $(document).ready(function() {
-
     // Exibir mensagens
 
     function exibirMensagem(mensagem, tipo) {
@@ -269,50 +271,8 @@ $(document).ready(function() {
     }
 
 
-    // Cadastrar
-
-    $(document).on('click', '#botaoCadastro', function() {
-
-        var formCadastro = $('#formCadastro');
-
-        $.ajax({
-
-            url: "{{ route('disciplina.cadastrar') }}",
-            method: 'POST',
-            data: formCadastro.serialize(),
-            dataType: 'json'
-
-        })
-
-        .done(function(resposta) {
-
-            exibirMensagem(
-                resposta.mensagem,
-                'success'
-            );
-
-            formCadastro[0].reset();
-
-        })
-
-        .fail(function(xhr) {
-
-            exibirMensagem(
-                xhr.responseJSON?.mensagem
-                ?? xhr.responseJSON?.message
-                ?? 'Erro ao cadastrar disciplina!',
-                'danger'
-            );
-
-        });
-
-    });
-
-
     // Excluir
-
     $(document).on('click', '.botaoExcluir', function() {
-
         var idDisciplina = $(this).data('id');
 
         if (!confirm('Deseja realmente excluir esta disciplina?')) {
@@ -320,318 +280,37 @@ $(document).ready(function() {
         }
 
         $.ajax({
-
             url: "{{ route('disciplina.deletar') }}",
-
             method: 'DELETE',
-
-            data: {
-                id: idDisciplina,
-                _token: "{{ csrf_token() }}"
-            },
-
+            data: { id: idDisciplina, _token: "{{ csrf_token() }}" },
             dataType: 'json'
-
-        })
-
-        .done(function(resposta) {
-
-            exibirMensagem(
-                resposta.mensagem,
-                'success'
-            );
-
-            // Remove o registro das duas tabelas
+        }).done(function(resposta) {
+            exibirMensagem(resposta.mensagem, 'success');
 
             $('tr[data-id]').filter(function() {
-
                 return String($(this).data('id')) === String(idDisciplina);
-
             }).remove();
 
-        })
-
-        .fail(function(xhr) {
-
-            exibirMensagem(
-                xhr.responseJSON?.mensagem
+        }).fail(function(xhr) {
+            exibirMensagem(xhr.responseJSON?.mensagem
                 ?? xhr.responseJSON?.message
-                ?? 'Erro ao excluir disciplina!',
-                'danger'
-            );
-
-        });
-
-    });
-
-
-    // Buscar
-
-    $(document).on('click', '#botaoBuscar', function() {
-        var nomeBuscar = $('#nomeBuscar').val().trim();
-        var divBusca = $('#divBusca');
-        var botaoLimparBusca = $('#botaoLimparBusca');
-
-        $.ajax({
-
-            url: "{{ route('disciplina.buscar_nome') }}",
-
-            method: 'GET',
-
-            data: {
-                nome: nomeBuscar
-            },
-
-            dataType: 'json'
-
-        })
-
-        .done(function(resposta) {
-
-
-            var disciplinas = resposta.dados.data;
-
-            // Oculta a listagem principal
-
-            $('#divListagem').addClass('d-none');
-
-            // Exibe os resultados da busca
-
-            divBusca.removeClass('d-none');
-
-            divBusca.html(`
-
-                <h4>Resultados da busca</h4>
-
-                <div class="table-responsive">
-
-                    <table class="table table-hover align-middle">
-
-                        <thead>
-
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Nome</th>
-                                <th scope="col">Ações</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="tbodyBusca">
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            `);
-
-
-            // Percorre as disciplinas encontradas
-
-            $.each(disciplinas, function(index, disciplina) {
-
-                var formId = `formEdicaoExclusao-busca-${index}`;
-
-                var linha = $(`
-                    <tr>
-
-                        <th scope="row">
-                            <form class="formEdicaoExclusao" method="post">
-                                <input type="hidden" name="_token">
-                            </form>
-
-                            <input type="text"
-                                   class="form-control form-control-sm"
-                                   name="id"
-                                   style="width: 70px;"
-                                   readonly>
-
-                        </th>
-
-                        <td>
-
-                            <input type="text"
-                                   class="form-control form-control-sm"
-                                   name="nome"
-                                   style="min-width: 150px;"
-                                   disabled>
-
-                        </td>
-
-
-                        <td class="text-nowrap">
-
-                            <button type="button"
-                                    class="btn btn-warning btn-sm botaoEditar"
-                                    title="Editar"
-                                    aria-label="Editar">
-
-                                <i class="bi bi-pencil-square"></i>
-                                Editar
-                            </button>
-
-                            <button type="button"
-                                    class="btn btn-danger btn-sm botaoExcluir"
-                                    title="Excluir"
-                                    aria-label="Excluir">
-
-                                <i class="bi bi-trash"></i>
-                                Excluir
-                            </button>
-
-                        </td>
-
-                    </tr>
-                `);
-
-
-                // Preenche a linha
-
-                linha.attr('data-id', disciplina.id_disciplina);
-                linha.find('form').attr('id', formId);
-                linha.find('[name="_token"]').val($('#formCadastro [name="_token"]').val());
-                linha.find('input[type="text"], button').attr('form', formId);
-
-                linha.find('[name="id"]')
-                    .val(disciplina.id_disciplina);
-
-                linha.find('[name="nome"]')
-                    .val(disciplina.nome);
-
-
-                linha.find('.botaoExcluir')
-                    .attr('data-id', disciplina.id_disciplina);
-
-                linha.find('.botaoEditar')
-                    .attr('data-id', disciplina.id_disciplina);
-
-                $('#tbodyBusca').append(linha);
-
-            });
-
-
-            // Nenhum registro encontrado
-
-            if (disciplinas.length === 0) {
-
-                $('#tbodyBusca').html(`
-
-                    <tr>
-
-                        <td colspan="3" class="text-center">
-
-                            Nenhuma disciplina encontrada!
-
-                        </td>
-
-                    </tr>
-
-                `);
-
-            }
-
-
-            // Mensagem da pesquisa
-
-            exibirMensagem(
-                resposta.dados.total + ' disciplina(s) encontrada(s).',
-                resposta.dados.total > 0 ? 'success' : 'warning'
-            );
-
-            botaoLimparBusca.text('Limpar Busca');
-
-        })
-
-        .fail(function(xhr) {
-
-            exibirMensagem(
-                xhr.responseJSON?.mensagem
-                ?? xhr.responseJSON?.message
-                ?? 'Erro ao buscar disciplinas!',
-                'danger'
-            );
-
-        });
-
-    });
-
-    $(document).on('click', '.botaoAtualizarDisciplina', function(event) {
-        var linha = $(this).closest('tr');
-        $.ajax({
-
-            url: "{{ route('disciplina.atualizar') }}",
-
-            method: 'PUT',
-
-            data:  $(this.form).serialize(),
-
-            dataType: 'json'
-
-        })
-
-        .done(function(resposta) {
-            linha.find('[title="Excluir"]').text('').addClass('botaoExcluir').removeClass('botaoCancelar').append(`<i class="bi bi-trash"></i> Excluir `);
-            linha.find('[title="Editar"]').text('').addClass('botaoEditar').removeClass('botaoAtualizarDisciplina').append(`<i class="bi bi-pencil-square"></i> Editar`)
-            exibirMensagem(
-                resposta.mensagem,
-                'success'
-            );
-        })
-
-        .fail(function(xhr) {
-
-            exibirMensagem(
-                xhr.responseJSON?.mensagem
-                ?? xhr.responseJSON?.message
-                ?? 'Erro ao atualizar disciplina!',
-                'danger'
-            );
-
+                ?? 'Erro ao excluir disciplina!', 'danger');
         });
     });
 
-
-    // Função para habilitar edição
-
-    $(document).on('click', '.botaoEditar', function(event) {
-        $(this).text('').append(`<i class="bi bi-pencil-square"></i>Atualizar`);
-        $(this).removeClass('botaoEditar');
-        $(this).addClass('botaoAtualizarDisciplina');
+    // Abre o modal e preenche os campos com os dados da linha
+    $(document).on('click', '.botaoEditar', function() {
         var linha = $(this).closest('tr');
-        linha.find('[name="nome"]').prop('disabled', false);
-        linha.find('[title="Excluir"]').text('').addClass('botaoCancelar').removeClass('botaoExcluir').append(`<i class="bi bi-x-lg"></i>Cancelar`)
-    });
+        var formulario = $('#formAtualizacao');
 
-    // Função para cancelar a edição
-    
-    $(document).on('click', '.botaoCancelar', function(event) {
+        formulario.find('[name="id"]').val(linha.find('[name="id"]').val());
+        formulario.find('[name="nome"]').val(linha.find('[name="nome"]').val());
 
-        $(this).text('').append(`<i class="bi bi-trash"></i> Excluir`);
-        $(this).addClass('botaoExcluir');
-        $(this).removeClass('botaoCancelar');
-        var linha = $(this).closest('tr');
-        linha.find('[name="nome"]').prop('disabled', true);
-        linha.find('[title="Editar"]').text('').addClass('botaoEditar').removeClass('botaoAtualizarDisciplina').append(`<i class="bi bi-pencil-square"></i> Editar`)
-    });
-
-    // Limpar busca
-
-    $(document).on('click', '#botaoLimparBusca', function() {
-
-        $('#nomeBuscar').val('');
-
-        $('#divBusca').empty().addClass('d-none');
-
-        $('#divListagem').removeClass('d-none');
-
-        $('#rowMensagem').empty();
-
-        $('#botaoLimparBusca').text('Limpar')
-
+        var modal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('modalEditar')
+        );
+        modal.show();
     });
 
 });
-
 @stop

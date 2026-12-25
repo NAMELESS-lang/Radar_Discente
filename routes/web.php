@@ -29,7 +29,7 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
             return view('welcome');
         })->name('chamados');
 
-        Route::get('/gerenciardiscplinas', [DisciplinaController::class,'gerenciarDisciplina'])->name('disciplinas');
+        Route::get('/gerenciardiscplinas', [DisciplinaController::class,'gerenciarDisciplinas'])->name('disciplinas');
 
         Route::get('/gerenciarobservacoes', function () {
             return view('welcome');
