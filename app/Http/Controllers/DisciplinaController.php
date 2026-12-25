@@ -5,15 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Disciplina;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class DisciplinaController extends Controller
 {
     // Cadastra uma nova disciplina
-    public function cadastrarDisciplina(Request $request): JsonResponse
+    public function cadastrarDisciplina(Request $request): RedirectResponse
     {
-        $dados = $this->validarDados($request);
+        $dados = $request->validate([
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:disciplinas,nome'
+            ]
+        ]);
 
         $disciplina = new Disciplina();
 
@@ -21,70 +30,55 @@ class DisciplinaController extends Controller
 
         $disciplina->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Disciplina cadastrada com sucesso!',
-            'dados' => $disciplina
-        ], 201);
-    }
-
-
-    // Busca os dados de uma disciplina para edição
-    public function editarDisciplina(int $id): JsonResponse
-    {
-        $disciplina = Disciplina::find($id);
-
-        if ($disciplina === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Disciplina não encontrada!'
-            ], 404);
-        }
-
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $disciplina
-        ], 200);
+        return redirect()
+            ->route('gerenciar.disciplinas')
+            ->with('mensagem', 'Disciplina cadastrada com sucesso!');
     }
 
 
     // Atualiza uma disciplina existente
-    public function atualizarDisciplina(Request $request): JsonResponse
+    public function atualizarDisciplina(Request $request): RedirectResponse
     {
-        $dados = $this->validarDados($request);
-        $dadosId = $request->validate([
-            'id' => ['required', 'integer', 'min:1']
+        $dados = $request->validate([
+            'id' => ['required', 'integer']
         ]);
 
-        $disciplina = Disciplina::find($dadosId['id']);
+        $disciplina = Disciplina::find($dados['id']);
 
         if ($disciplina === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Disciplina não encontrada!'
-            ], 404);
+            return redirect()
+                ->route('gerenciar.disciplinas')
+                ->withErrors('Disciplina não encontrada!');
         }
 
+        $dados = $request->validate([
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('disciplinas', 'nome')
+                    ->ignore($disciplina->id_disciplina, 'id_disciplina')
+            ]
+        ]);
 
         $disciplina->nome = $dados['nome'];
 
         $disciplina->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Disciplina atualizada com sucesso!',
-            'dados' => $disciplina
-        ], 200);
+        return redirect()
+            ->route('gerenciar.disciplinas')
+            ->with('mensagem', 'Disciplina atualizada com sucesso!');
     }
 
 
-    // Exclui uma disciplina
+    // Exclui uma disciplina utilizando AJAX
     public function deletarDisciplina(Request $request): JsonResponse
     {
-        $dadosId = $request->validate([
-            'id' => ['required', 'integer', 'min:1']
+        $dados = $request->validate([
+            'id' => ['required', 'integer']
         ]);
-        $disciplina = Disciplina::find($dadosId['id']);
+
+        $disciplina = Disciplina::find($dados['id']);
 
         if ($disciplina === null) {
             return response()->json([
@@ -99,11 +93,11 @@ class DisciplinaController extends Controller
 
         } catch (QueryException $e) {
 
-            // Violação de chave estrangeira no MySQL
             if (($e->errorInfo[1] ?? null) == 1451) {
+
                 return response()->json([
                     'sucesso' => false,
-                    'mensagem' => 'A disciplina possui registros vinculados e não pode ser excluída!'
+                    'mensagem' => 'A disciplina possui registros vinculados!'
                 ], 409);
             }
 
@@ -117,15 +111,8 @@ class DisciplinaController extends Controller
     }
 
 
-    // Busca uma disciplina pelo ID
-    public function buscarId(int $id): JsonResponse
-    {
-        return $this->editarDisciplina($id);
-    }
-
-
     // Pesquisa disciplinas pelo nome
-    public function buscarNome(Request $request): JsonResponse
+    public function buscarDisciplinaNome(Request $request): RedirectResponse
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255']
@@ -137,55 +124,33 @@ class DisciplinaController extends Controller
             '%' . $dados['nome'] . '%'
         )
         ->orderBy('nome')
-        ->paginate(10)
-        ->withQueryString();
+        ->get()
+        ->toArray();
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $disciplinas
-        ], 200);
+        return redirect()
+            ->route('gerenciar.disciplinas')
+            ->with([
+                'disciplinasBuscadas' => $disciplinas,
+                'mensagem' => 'Pesquisa realizada com sucesso!'
+            ]);
     }
 
 
-    // Lista todas as disciplinas de maneira paginada
+    // Carrega a página de gerenciamento
+    public function gerenciarDisciplinas(): View
+    {
+        return view('pagina_disciplinas', [
+            'disciplinas' => $this->listarDisciplinas()
+        ]);
+    }
+
+
+    // Lista as disciplinas de maneira paginada
     public function listarDisciplinas()
     {
         $disciplinas = Disciplina::orderBy('nome')
-            ->paginate(10);
+            ->paginate(5);
 
         return $disciplinas;
-    }
-
-    public function gerenciarDisciplina(){
-        return view('pagina_disciplinas',['disciplinas'=>$this->listarDisciplinas()]);
-    }
-
-
-    // Validação utilizada no cadastro e na atualização
-    private function validarDados(
-        Request $request,
-        ?int $id = null
-    ): array
-    {
-        // Impede o cadastro de disciplinas com nomes duplicados
-        $nomeUnico = Rule::unique(
-            'disciplinas',
-            'nome'
-        );
-
-        // Ignora a própria disciplina durante a atualização
-        if ($id !== null) {
-            $nomeUnico->ignore($id, 'id_disciplina');
-        }
-
-        return $request->validate([
-
-            'nome' => [
-                'required',
-                'string',
-                'max:255',
-                $nomeUnico
-            ]
-        ]);
     }
 }
