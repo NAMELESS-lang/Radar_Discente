@@ -27,7 +27,7 @@
                             <a class="dropdown-item" href="#">Pré-Conselhos</a>
                             <a class="dropdown-item" href="#">Observações</a>
                             @if(Auth::user()->eAdministrador())
-                                <a class="dropdown-item" href="#">Usuários</a>
+                                <a class="dropdown-item" href="{{ route('gerenciar.usuarios') }}">Usuários</a>
                                 <a class="dropdown-item" href="{{ route('gerenciar.funcoes') }}">Funções</a>
                                 <a class="dropdown-item" href="#">Alunos</a>
                                 <a class="dropdown-item" href="#">Turmas</a>
@@ -49,6 +49,20 @@
     <div class="container">
         <!-- Mensagem -->
         <div id="rowMensagem" class="row mt-3">
+            @yield('divMensagem')
+            @if($errors->any())
+
+            <div class="alert alert-danger">
+
+                @foreach($errors->all() as $erro)
+
+                    <p class="mb-0">{{ $erro }}</p>
+
+                @endforeach
+
+            </div>
+
+        @endif
         </div>
 
         <!-- Conteúdo principal -->
