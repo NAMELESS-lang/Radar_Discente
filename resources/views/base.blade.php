@@ -49,8 +49,28 @@
     <div class="container">
         <!-- Mensagens -->
         <div id="rowMensagem" class="row mt-3">
-
             @yield('divMensagem')
+
+            @if(session('mensagem'))
+
+                <div class="col-12 d-flex justify-content-center mt-3">
+
+                    <div class="alert alert-dismissible alert-success
+                                col-12 col-md-10 col-lg-8">
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Fechar">
+                        </button>
+
+                        <p class="mb-0">{{ session('mensagem') }}</p>
+
+                    </div>
+
+                </div>
+
+            @endif
 
             @if($errors->any())
 
