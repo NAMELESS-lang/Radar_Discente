@@ -8,31 +8,6 @@
     <a class="nav-link" href="{{ route('home') }}">Início</a>
 @stop
 
-@section('divMensagem')
-
-    @if(session('mensagem'))
-
-       <div class="col-12 d-flex justify-content-center mt-3">
-
-                <div class="alert alert-dismissible alert-success
-                            col-12 col-md-10 col-lg-8">
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Fechar">
-                    </button>
-
-                    <p id="mensagem" class="mb-0">{{ session('mensagem') }}</p>
-
-                </div>
-
-            </div>
-
-    @endif
-
-@stop
-
 @section('conteudoPrincipal')
 
 <!-- Formulários -->
@@ -49,64 +24,60 @@
                 <legend class="mt-4">Cadastrar Usuário</legend>
 
                 <div>
-                    <label for="nomeUsuario" class="form-label mt-2">
+                    <label for="nomeCadastro" class="form-label mt-2">
                         Nome do Usuário
                     </label>
 
                     <input type="text"
                            class="form-control"
                            name="nome"
-                           id="nomeUsuario"
+                           id="nomeCadastro"
                            placeholder="Digite o nome do usuário"
                            required>
                 </div>
 
                 <div>
-                    <label for="emailUsuario" class="form-label mt-2">
+                    <label for="emailCadastro" class="form-label mt-2">
                         E-mail
                     </label>
 
                     <input type="email"
                            class="form-control"
                            name="email"
-                           id="emailUsuario"
+                           id="emailCadastro"
                            placeholder="Digite o e-mail do usuário"
                            required>
                 </div>
 
                 <div>
-                    <label for="senhaUsuario" class="form-label mt-2">
+                    <label for="senhaCadastro" class="form-label mt-2">
                        Senha
                     </label>
 
-                    <input type="text"
+                    <input type="password"
                            class="form-control"
                            name="senha"
-                           id="senhaUsuario"
+                           id="senhaCadastro"
                            placeholder="Digite a senha do usuário"
                            required>
                 </div>
 
                 <div>
-                    <label for="nomeCadastro" class="form-label mt-2">
-                        Institiução
-                    </label>
+                    <label for="instituicaoCadastro" class="form-label mt-2">Instituição</label>
 
-                    <select class="form-select" name="id_instituicao_ensino">
+                    <select class="form-select" name="id_instituicao_ensino" id="instituicaoCadastro" required>
                        @forelse ($instituicoes as $instituicao)
                             <option  value="{{$instituicao->id_instituicao_ensino}}">{{$instituicao->nome}}</option>
                         @empty
-                            <option>"Não há instituições cadastradas"</option>
+                            <option value="" disabled selected>Não há instituições cadastradas</option>
                         @endforelse
                     </select>
                 </div>
 
                 <div>
-                    <label for="nomeCadastro" class="form-label mt-2">
-                        Institiução
-                    </label>
+                    <label for="funcoesCadastro" class="form-label mt-2">Funções</label>
 
-                    <select class="form-select" name="funcoes[]" multiple>
+                    <select class="form-select" name="funcoes[]" id="funcoesCadastro" multiple required>
 
                         @forelse($funcoes as $funcao)
 
@@ -158,27 +129,27 @@
                 <legend class="mt-4">Buscar Usuário</legend>
 
                 <div>
-                    <label for="nomeUsuario" class="form-label mt-2">
+                    <label for="nomeBusca" class="form-label mt-2">
                         Nome do Usuário
                     </label>
 
                     <input type="text"
                            class="form-control"
                            name="nome"
-                           id="nomeUsuario"
+                           id="nomeBusca"
                            placeholder="Digite o nome do usuário"
                            >
                 </div>
 
                 <div>
-                    <label for="emailUsuario" class="form-label mt-2">
+                    <label for="emailBusca" class="form-label mt-2">
                         E-mail
                     </label>
 
                     <input type="email"
                            class="form-control"
                            name="email"
-                           id="emailUsuario"
+                           id="emailBusca"
                            placeholder="Digite o e-mail do usuário"
                            >
                 </div>
@@ -194,13 +165,7 @@
 
                     </button>
 
-                    <button type="reset"
-                            id="botaoLimparBusca"
-                            class="btn btn-primary">
-
-                        Limpar
-
-                    </button>
+                    <a href="{{ route('gerenciar.usuarios') }}" class="btn btn-primary">Limpar</a>
 
                 </div>
 
@@ -215,7 +180,7 @@
 <!-- Resultados da busca -->
 <div class="row mt-4">
 
-    @if(session('usuariosBuscados'))
+    @if(session()->has('usuariosBuscados'))
     <div id="divBusca" class="col-12">
 
             <div class="col-12">
@@ -244,16 +209,9 @@
 
                                     <!-- ID -->
                                     <th scope="row">
-                                        <form id="formEdicaoExclusao-lista-{{ $usuarioBuscado['id_usuario'] }}"
-                                            class="formEdicaoExclusao">
-                                            @csrf
-                                            <input type="hidden" name="administrador" value="0">
-                                        </form>
-
                                         <input type="text"
                                             class="form-control form-control-sm"
                                             name="id"
-                                            form="formEdicaoExclusao-lista-{{ $usuarioBuscado['id_usuario'] }}"
                                             value="{{ $usuarioBuscado['id_usuario'] }}"
                                             style="width: 70px;"
                                             readonly>
@@ -266,7 +224,6 @@
                                         <input type="text"
                                             class="form-control form-control-sm"
                                             name="nome"
-                                            form="formEdicaoExclusao-lista-{{ $usuarioBuscado['id_usuario'] }}"
                                             value="{{ $usuarioBuscado['nome'] }}"
                                             style="min-width: 150px;"
                                             disabled>
@@ -282,7 +239,6 @@
                                                 type="text"
                                                 name="email"
                                                 value="{{$usuarioBuscado['email']}}"
-                                                form="formEdicaoExclusao-lista-{{ $usuarioBuscado['id_usuario'] }}"
                                                 aria-label="email"
                                                 disabled>
 
@@ -293,15 +249,13 @@
                                     <!-- Ações -->
                                     <td class="text-nowrap">
 
-                                        <button type="submit"
-                                        class="btn btn-warning btn-sm botaoEditar">
+                                        <button type="button" class="btn btn-warning btn-sm botaoEditar">
                                             <i class="bi bi-pencil-square"></i>
                                             Editar
                                         </button>
 
                                         <button type="button"
                                                 class="btn btn-danger btn-sm botaoExcluir"
-                                                form="formEdicaoExclusao-lista-{{ $usuarioBuscado['id_usuario'] }}"
                                                 data-id="{{ $usuarioBuscado['id_usuario'] }}"
                                                 title="Excluir"
                                                 aria-label="Excluir">
@@ -318,7 +272,7 @@
 
                                 <tr>
                                     <td colspan="4" class="text-center">
-                                        Nenhuma usuário encontrado!
+                                        Nenhum usuário encontrado!
                                     </td>
                                 </tr>
 
@@ -368,16 +322,9 @@
 
                             <!-- ID -->
                             <th scope="row">
-                                <form id="formEdicaoExclusao-lista-{{ $usuario->id_usuario }}"
-                                      class="formEdicaoExclusao" method="get" action="{{ route('usuario.editar') }}">
-                                    @csrf
-                                    <input type="hidden" name="administrador" value="0">
-                                </form>
-
                                 <input type="text"
                                        class="form-control form-control-sm"
                                        name="id"
-                                       form="formEdicaoExclusao-lista-{{ $usuario->id_usuario }}"
                                        value="{{ $usuario->id_usuario }}"
                                        style="width: 70px;"
                                        readonly>
@@ -390,7 +337,6 @@
                                 <input type="text"
                                        class="form-control form-control-sm"
                                        name="nome"
-                                       form="formEdicaoExclusao-lista-{{ $usuario->id_usuario }}"
                                        value="{{ $usuario->nome }}"
                                        style="min-width: 150px;"
                                        disabled>
@@ -406,7 +352,6 @@
                                            type="text"
                                            name="email"
                                            value="{{$usuario->email}}"
-                                           form="formEdicaoExclusao-lista-{{ $usuario->id_usuario }}"
                                            aria-label="email"
                                            disabled>
 
@@ -417,15 +362,13 @@
                             <!-- Ações -->
                             <td class="text-nowrap">
 
-                                <button type="submit"
-                                class="btn btn-warning btn-sm botaoEditar">
+                                <button type="button" class="btn btn-warning btn-sm botaoEditar">
                                     <i class="bi bi-pencil-square"></i>
                                     Editar
                                 </button>
 
                                 <button type="button"
                                         class="btn btn-danger btn-sm botaoExcluir"
-                                        form="formEdicaoExclusao-lista-{{ $usuario->id_usuario }}"
                                         data-id="{{ $usuario->id_usuario }}"
                                         title="Excluir"
                                         aria-label="Excluir">
@@ -442,7 +385,7 @@
 
                         <tr>
                             <td colspan="4" class="text-center">
-                                Nenhuma usuário cadastrado!
+                                Nenhum usuário cadastrado!
                             </td>
                         </tr>
 
@@ -484,7 +427,8 @@
 
             <div class="modal-body">
 
-                <form id="formAtualizacao">
+                <form id="formAtualizacao" action="{{ route('usuario.atualizar') }}" method="POST">
+                    @method('PUT')
                     @csrf
 
                     <fieldset>
@@ -492,51 +436,53 @@
                         <input type="hidden" name="id">
 
                         <div>
-                            <label for="nomeUsuario" class="form-label mt-2">
+                            <label for="nomeEdicao" class="form-label mt-2">
                                 Nome do Usuário
                             </label>
 
                             <input type="text"
                                 class="form-control"
                                 name="nome"
-                                id="nomeUsuario"
+                                id="nomeEdicao"
                                 placeholder="Digite o nome do usuário"
                                 required>
                         </div>
 
                         <div>
-                            <label for="emailUsuario" class="form-label mt-2">
+                            <label for="emailEdicao" class="form-label mt-2">
                                 E-mail
                             </label>
 
                             <input type="email"
                                 class="form-control"
                                 name="email"
-                                id="emailUsuario"
+                                id="emailEdicao"
                                 placeholder="Digite o e-mail do usuário"
                                 required>
                         </div>
 
                         <div>
-                            <label for="nomeCadastro" class="form-label mt-2">
-                                Institiução
-                            </label>
+                            <label for="senhaEdicao" class="form-label mt-2">Nova senha (opcional)</label>
+                            <input type="password" class="form-control" name="senha" id="senhaEdicao"
+                                   minlength="8" autocomplete="new-password" placeholder="Deixe em branco para manter a senha">
+                        </div>
 
-                            <select class="form-select" name="id_instituicao_ensino">
+                        <div>
+                            <label for="instituicaoEdicao" class="form-label mt-2">Instituição</label>
+
+                            <select class="form-select" name="id_instituicao_ensino" id="instituicaoEdicao" required>
                             @forelse ($instituicoes as $instituicao)
                                     <option  value="{{$instituicao->id_instituicao_ensino}}">{{$instituicao->nome}}</option>
                                 @empty
-                                    <option>"Não há instituições cadastradas"</option>
+                                    <option value="" disabled selected>Não há instituições cadastradas</option>
                                 @endforelse
                             </select>
                         </div>
 
                         <div>
-                            <label for="nomeCadastro" class="form-label mt-2">
-                                Institiução
-                            </label>
+                            <label for="funcoesEdicao" class="form-label mt-2">Funções</label>
 
-                            <select class="form-select" name="funcoes[]" multiple>
+                            <select class="form-select" name="funcoes[]" id="funcoesEdicao" multiple required>
 
                                 @forelse($funcoes as $funcao)
 
@@ -563,7 +509,7 @@
 
             <div class="modal-footer">
 
-                <button type="button" class="btn btn-success botaoAtualizar">
+                <button type="submit" class="btn btn-success" form="formAtualizacao">
                     Atualizar
                 </button>
 
@@ -619,7 +565,7 @@ $(document).ready(function() {
 
     $(document).on('click', '.botaoExcluir', function(){
         var idUsuario = $(this).data('id');
-        if (!confirm('Deseja realmente excluir esta função?')) {
+        if (!confirm('Deseja realmente excluir este usuário?')) {
             return;
         }
 
@@ -649,7 +595,7 @@ $(document).ready(function() {
 
             $('tr[data-id]').filter(function() {
 
-                return String($(this).data('id')) === String(idFuncao);
+                return String($(this).data('id')) === String(idUsuario);
 
             }).remove();
 
@@ -658,7 +604,7 @@ $(document).ready(function() {
             exibirMensagem(
                 xhr.responseJSON?.mensagem
                 ?? xhr.responseJSON?.message
-                ?? 'Erro ao excluir função!',
+                ?? 'Erro ao excluir usuário!',
                 'danger'
             );
 
@@ -668,7 +614,7 @@ $(document).ready(function() {
     $(document).on('click', '.botaoEditar', function(){
         var linha = $(this).closest('tr');
 
-        var id = linha.find('[name="id"]').val();
+        var id = linha.data('id');
         var nome = linha.find('[name="nome"]').val();
         var email = linha.find('[name="email"]').val();
         var instituicao = linha.data('instituicao');
@@ -677,6 +623,7 @@ $(document).ready(function() {
         $('#modalEditar').find('[name="id"]').val(id);
         $('#modalEditar').find('[name="nome"]').val(nome);
         $('#modalEditar').find('[name="email"]').val(email);
+        $('#modalEditar').find('[name="senha"]').val('');
         $('#modalEditar')
         .find('[name="id_instituicao_ensino"]')
         .val(instituicao);
@@ -684,7 +631,7 @@ $(document).ready(function() {
         .find('[name="funcoes[]"]')
         .val(funcoes);
 
-        var modal = new bootstrap.Modal(
+        var modal = bootstrap.Modal.getOrCreateInstance(
             document.getElementById('modalEditar')
         );
 
@@ -692,91 +639,5 @@ $(document).ready(function() {
     })
 
 
-    $(document).on('click', '.botaoAtualizar', function(){
-
-    var formulario = $('#formAtualizacao');
-
-    $.ajax({
-
-        url: "{{ route('usuario.atualizar') }}",
-
-        method: 'PUT',
-
-        data: formulario.serialize(),
-
-        dataType: 'json'
-
-    }).done(function(resposta){
-
-        exibirMensagem(
-            resposta.mensagem,
-            'success'
-        );
-
-        var usuario = resposta.dados;
-
-        // Atualiza o usuário nas duas tabelas
-        $('tr[data-id]').filter(function(){
-
-            return String($(this).data('id')) ===
-                   String(usuario.id_usuario);
-
-        }).each(function(){
-
-            $(this).find('[name="nome"]').val(usuario.nome);
-
-            $(this).find('[name="email"]').val(usuario.email);
-
-            $(this).data('instituicao', usuario.id_instituicao_ensino);
-
-            $(this).data('funcoes', usuario.funcoes.map(function(funcao){
-
-                return funcao.id_funcao;
-
-            }));
-
-        });
-
-        // Fecha o modal
-        var modal = bootstrap.Modal.getInstance(
-            document.getElementById('modalEditar')
-        );
-
-            modal.hide();
-
-        }).fail(function(xhr){
-
-            exibirMensagem(
-                xhr.responseJSON?.mensagem
-                ?? xhr.responseJSON?.message
-                ?? 'Erro ao atualizar usuário!',
-                'danger'
-            );
-
-        });
-
-    });
-
-})
+});
 @stop
-
-
-<!-- <div class="modal-dialog modal-dialog-centered modal-lg">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Modal title</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true"></span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <p>Modal body text goes here.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary">Save changes</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div> -->
