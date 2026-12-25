@@ -238,7 +238,9 @@
                         <tbody>
                             @forelse(session('usuariosBuscados') as $usuarioBuscado)
 
-                                <tr data-id="{{ $usuarioBuscado['id_usuario'] }}">
+                                <tr data-id="{{ $usuarioBuscado['id_usuario'] }}"
+                                    data-instituicao="{{ $usuarioBuscado['id_instituicao_ensino'] }}"
+                                    data-funcoes="{{ collect($usuarioBuscado['funcoes'])->pluck('id_funcao')->toJson() }}">
 
                                     <!-- ID -->
                                     <th scope="row">
@@ -360,7 +362,9 @@
 
                     @forelse($usuarios as $usuario)
 
-                        <tr data-id="{{ $usuario->id_usuario }}">
+                        <tr data-id="{{ $usuario->id_usuario }}"
+                            data-instituicao="{{ $usuario->id_instituicao_ensino }}"
+                            data-funcoes="{{ $usuario->funcoes->pluck('id_funcao')->toJson() }}">
 
                             <!-- ID -->
                             <th scope="row">
@@ -461,6 +465,122 @@
 
 </div>
 
+<div class="modal fade" id="modalEditar" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">Editar usuário</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="formAtualizacao">
+                    @csrf
+
+                    <fieldset>
+
+                        <input type="hidden" name="id">
+
+                        <div>
+                            <label for="nomeUsuario" class="form-label mt-2">
+                                Nome do Usuário
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                name="nome"
+                                id="nomeUsuario"
+                                placeholder="Digite o nome do usuário"
+                                required>
+                        </div>
+
+                        <div>
+                            <label for="emailUsuario" class="form-label mt-2">
+                                E-mail
+                            </label>
+
+                            <input type="email"
+                                class="form-control"
+                                name="email"
+                                id="emailUsuario"
+                                placeholder="Digite o e-mail do usuário"
+                                required>
+                        </div>
+
+                        <div>
+                            <label for="nomeCadastro" class="form-label mt-2">
+                                Institiução
+                            </label>
+
+                            <select class="form-select" name="id_instituicao_ensino">
+                            @forelse ($instituicoes as $instituicao)
+                                    <option  value="{{$instituicao->id_instituicao_ensino}}">{{$instituicao->nome}}</option>
+                                @empty
+                                    <option>"Não há instituições cadastradas"</option>
+                                @endforelse
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="nomeCadastro" class="form-label mt-2">
+                                Institiução
+                            </label>
+
+                            <select class="form-select" name="funcoes[]" multiple>
+
+                                @forelse($funcoes as $funcao)
+
+                                    <option value="{{ $funcao->id_funcao }}">
+                                        {{ $funcao->nome }}
+                                    </option>
+
+                                @empty
+
+                                    <option disabled>
+                                        Não há funções cadastradas
+                                    </option>
+
+                                @endforelse
+
+                            </select>
+                        </div>
+
+                    </fieldset>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-success botaoAtualizar">
+                    Atualizar
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 @stop
 
 @section('scripts')
@@ -544,6 +664,99 @@ $(document).ready(function() {
 
         });
     })
+
+    $(document).on('click', '.botaoEditar', function(){
+        var linha = $(this).closest('tr');
+
+        var id = linha.find('[name="id"]').val();
+        var nome = linha.find('[name="nome"]').val();
+        var email = linha.find('[name="email"]').val();
+        var instituicao = linha.data('instituicao');
+        var funcoes = linha.data('funcoes');
+
+        $('#modalEditar').find('[name="id"]').val(id);
+        $('#modalEditar').find('[name="nome"]').val(nome);
+        $('#modalEditar').find('[name="email"]').val(email);
+        $('#modalEditar')
+        .find('[name="id_instituicao_ensino"]')
+        .val(instituicao);
+        $('#modalEditar')
+        .find('[name="funcoes[]"]')
+        .val(funcoes);
+
+        var modal = new bootstrap.Modal(
+            document.getElementById('modalEditar')
+        );
+
+        modal.show();
+    })
+
+
+    $(document).on('click', '.botaoAtualizar', function(){
+
+    var formulario = $('#formAtualizacao');
+
+    $.ajax({
+
+        url: "{{ route('usuario.atualizar') }}",
+
+        method: 'PUT',
+
+        data: formulario.serialize(),
+
+        dataType: 'json'
+
+    }).done(function(resposta){
+
+        exibirMensagem(
+            resposta.mensagem,
+            'success'
+        );
+
+        var usuario = resposta.dados;
+
+        // Atualiza o usuário nas duas tabelas
+        $('tr[data-id]').filter(function(){
+
+            return String($(this).data('id')) ===
+                   String(usuario.id_usuario);
+
+        }).each(function(){
+
+            $(this).find('[name="nome"]').val(usuario.nome);
+
+            $(this).find('[name="email"]').val(usuario.email);
+
+            $(this).data('instituicao', usuario.id_instituicao_ensino);
+
+            $(this).data('funcoes', usuario.funcoes.map(function(funcao){
+
+                return funcao.id_funcao;
+
+            }));
+
+        });
+
+        // Fecha o modal
+        var modal = bootstrap.Modal.getInstance(
+            document.getElementById('modalEditar')
+        );
+
+            modal.hide();
+
+        }).fail(function(xhr){
+
+            exibirMensagem(
+                xhr.responseJSON?.mensagem
+                ?? xhr.responseJSON?.message
+                ?? 'Erro ao atualizar usuário!',
+                'danger'
+            );
+
+        });
+
+    });
+
 })
 @stop
 
