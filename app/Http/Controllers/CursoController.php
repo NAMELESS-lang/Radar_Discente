@@ -3,207 +3,146 @@
 namespace App\Http\Controllers;
 
 use App\Models\Curso;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class CursoController extends Controller
 {
-    // Cadastra um novo curso
-    public function cadastrarCurso(Request $request): JsonResponse
-    {
-        $dados = $this->validarDados($request);
-
-        $curso = new Curso();
-
-        $curso->nome = $dados['nome'];
-        $curso->id_coordenador = $dados['id_coordenador'];
-
-        $curso->save();
-
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Curso cadastrado com sucesso!',
-            'dados' => $curso->load('coordenador')
-        ], 201);
-    }
-
-
-    // Busca os dados de um curso para edição
-    public function editarCurso(int $id): JsonResponse
-    {
-        $curso = Curso::with('coordenador')->find($id);
-
-        if ($curso === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Curso não encontrado!'
-            ], 404);
-        }
-
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $curso
-        ], 200);
-    }
-
-
-    // Atualiza um curso existente
-    public function atualizarCurso(Request $request): JsonResponse
-    {
-        $dadosId = $request->validate([
-            'id' => ['required', 'integer', 'min:1']
-        ]);
-
-        $id = $dadosId['id'];
-
-        $curso = Curso::find($id);
-
-        if ($curso === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Curso não encontrado!'
-            ], 404);
-        }
-
-        $dados = $this->validarDados($request, $id);
-
-        $curso->nome = $dados['nome'];
-        $curso->id_coordenador = $dados['id_coordenador'];
-
-        $curso->save();
-
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Curso atualizado com sucesso!',
-            'dados' => $curso->load('coordenador')
-        ], 200);
-    }
-
-
-    // Exclui um curso
-    public function deletarCurso(Request $request): JsonResponse
+    public function cadastrarCurso(Request $request): RedirectResponse
     {
         $dados = $request->validate([
-            'id' => ['required', 'integer', 'min:1']
+            'nome' => ['required', 'string', 'max:255', 'unique:cursos,nome'],
+            'id_coordenador' => ['required', 'integer', 'exists:usuarios,id_usuario']
         ]);
 
-        $id = $dados['id'];
+        $this->validarCoordenador($dados['id_coordenador']);
 
-        $curso = Curso::find($id);
+        $curso = new Curso();
+        $curso->nome = $dados['nome'];
+        $curso->id_coordenador = $dados['id_coordenador'];
+        $curso->save();
+
+        return redirect()->route('gerenciar.cursos')
+            ->with('mensagem', 'Curso cadastrado com sucesso!');
+    }
+
+    public function atualizarCurso(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'id' => ['required', 'integer']
+        ]);
+
+        $curso = Curso::find($dados['id']);
+
+        if ($curso === null) {
+            return redirect()->route('gerenciar.cursos')
+                ->withErrors(['id' => 'Curso não encontrado!']);
+        }
+
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:255',
+                Rule::unique('cursos', 'nome')->ignore($curso->id_curso, 'id_curso')],
+            'id_coordenador' => ['required', 'integer', 'exists:usuarios,id_usuario']
+        ]);
+
+        $this->validarCoordenador($dados['id_coordenador']);
+
+        $curso->nome = $dados['nome'];
+        $curso->id_coordenador = $dados['id_coordenador'];
+        $curso->save();
+
+        return redirect()->route('gerenciar.cursos')
+            ->with('mensagem', 'Curso atualizado com sucesso!');
+    }
+
+    public function deletarCurso(Request $request): JsonResponse
+    {
+        $dados = $request->validate(['id' => ['required', 'integer']]);
+        $curso = Curso::find($dados['id']);
 
         if ($curso === null) {
             return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Curso não encontrado!'
+                'sucesso' => false, 'mensagem' => 'Curso não encontrado!'
             ], 404);
         }
 
-        // Impede a exclusão de cursos que possuem turmas
-        if ($curso->turmas()->exists()) {
+        // Impede a exclusão de cursos vinculados a turmas, mesmo se a FK usar CASCADE.
+        if (\Illuminate\Support\Facades\DB::table('turmas')->where('id_curso', $curso->id_curso)->exists()) {
             return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'O curso possui turmas vinculadas!'
+                'sucesso' => false, 'mensagem' => 'O curso possui turmas vinculadas!'
             ], 409);
         }
 
         try {
-
             $curso->delete();
-
         } catch (QueryException $e) {
-
-            // Violação de chave estrangeira no MySQL
-            if (($e->errorInfo[1] ?? null) == 1451) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
                 return response()->json([
-                    'sucesso' => false,
-                    'mensagem' => 'O curso possui registros vinculados!'
+                    'sucesso' => false, 'mensagem' => 'O curso possui registros vinculados!'
                 ], 409);
             }
-
             throw $e;
         }
 
         return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Curso excluído com sucesso!'
-        ], 200);
-    }
-
-
-    // Busca um curso pelo ID
-    public function buscarId(int $id): JsonResponse
-    {
-        return $this->editarCurso($id);
-    }
-
-
-    // Pesquisa cursos pelo nome
-    public function buscarCursoPorNome(Request $request): JsonResponse
-    {
-        $dados = $request->validate([
-            'nome' => ['required', 'string', 'max:255']
+            'sucesso' => true, 'mensagem' => 'Curso excluído com sucesso!'
         ]);
-
-        $cursos = Curso::with('coordenador')
-            ->where('nome', 'like', '%' . $dados['nome'] . '%')
-            ->orderBy('nome')
-            ->paginate(10)
-            ->withQueryString();
-
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $cursos
-        ], 200);
     }
 
-
-    // Lista todos os cursos de maneira paginada
-    public function listarCursos(): JsonResponse
+    public function buscarCursoNome(Request $request): RedirectResponse
     {
-        $cursos = Curso::with('coordenador')
-            ->orderBy('nome')
-            ->paginate(10);
+        $dados = $request->validate(['nome' => ['required', 'string', 'max:255']]);
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $cursos
-        ], 200);
+        $cursos = $this->consultaCursos()
+            ->where('cursos.nome', 'like', '%' . $dados['nome'] . '%')
+            ->orderBy('cursos.nome')->get()->toArray();
+
+        return redirect()->route('gerenciar.cursos')->with([
+            'cursosBuscados' => $cursos,
+            'nomeBuscado' => $dados['nome'],
+            'mensagem' => 'Pesquisa realizada com sucesso!'
+        ]);
     }
 
-
-    // Validação utilizada no cadastro e na atualização
-    private function validarDados(
-        Request $request,
-        ?int $id = null
-    ): array
+    public function gerenciarCursos(): View
     {
-        // Um usuário pode coordenar apenas um curso
-        $coordenadorUnico = Rule::unique(
-            'cursos',
-            'id_coordenador'
-        );
+        return view('pagina_cursos', [
+            'cursos' => $this->listarCursos(),
+            'coordenadores' => $this->professores()->orderBy('nome')->get()
+        ]);
+    }
 
-        // Ignora o próprio curso durante a atualização
-        if ($id !== null) {
-            $coordenadorUnico->ignore($id, 'id_curso');
+    public function listarCursos()
+    {
+        return $this->consultaCursos()->orderBy('cursos.nome')->paginate(5);
+    }
+
+    // Recupera o nome do coordenador sem depender do nome de uma relação no Model Curso.
+    private function consultaCursos()
+    {
+        return Curso::leftJoin('usuarios as coordenadores', 'cursos.id_coordenador', '=', 'coordenadores.id_usuario')
+            ->select('cursos.*', 'coordenadores.nome as coordenador_nome');
+    }
+
+    private function professores()
+    {
+        return Usuario::whereHas('funcoes', function ($query) {
+            $query->where('funcoes.nome', 'Professor');
+        });
+    }
+
+    private function validarCoordenador(int $id): void
+    {
+        if (!$this->professores()->where('usuarios.id_usuario', $id)->exists()) {
+            throw ValidationException::withMessages([
+                'id_coordenador' => 'O coordenador deve possuir a função Professor!'
+            ]);
         }
-
-        return $request->validate([
-
-            'nome' => [
-                'required',
-                'string',
-                'max:255'
-            ],
-
-            'id_coordenador' => [
-                'required',
-                'integer',
-                'exists:usuarios,id_usuario',
-                $coordenadorUnico
-            ]
-        ]);
     }
 }
