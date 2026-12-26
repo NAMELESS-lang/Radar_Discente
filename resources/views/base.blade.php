@@ -22,7 +22,7 @@
                     @yield('linkInicio')
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Gerenciar</a>
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="bi bi-gear-wide"></i> Gerenciar</a>
                         <div class="dropdown-menu">
                             <a class="dropdown-item" href="#">Pré-Conselhos</a>
                             <a class="dropdown-item" href="#">Observações</a>
@@ -30,7 +30,7 @@
                                 <a class="dropdown-item" href="{{ route('gerenciar.usuarios') }}">Usuários</a>
                                 <a class="dropdown-item" href="{{ route('gerenciar.funcoes') }}">Funções</a>
                                 <a class="dropdown-item" href="#">Alunos</a>
-                                <a class="dropdown-item" href="#">Turmas</a>
+                                <a class="dropdown-item" href="{{ route('gerenciar.turmas') }}">Turmas</a>
                                 <a class="dropdown-item" href="#">Convites</a>
                                 <a class="dropdown-item" href="#">Conselhos</a>
                                 <a class="dropdown-item" href="{{ route('gerenciar.disciplinas') }}">Disciplinas</a>

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Turma;
+use App\Models\Usuario;
+use App\Models\InstituicaoEnsino;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class TurmaController extends Controller
 {
@@ -199,7 +202,7 @@ class TurmaController extends Controller
 
 
     // Lista todas as turmas de maneira paginada
-    public function listarTurmas(): JsonResponse
+    public function listarTurmas()
     {
         $turmas = Turma::with([
             'curso',
@@ -207,12 +210,24 @@ class TurmaController extends Controller
             'instituicaoEnsino'
         ])
         ->orderBy('nome')
-        ->paginate(10);
+        ->paginate(5);
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $turmas
-        ], 200);
+        return $turmas;
+    }
+
+    public function gerenciarTurmas(): View
+    {
+        $instituicoes = InstituicaoEnsino::all();
+
+        $conselheiros = Usuario::whereHas('funcoes', function ($query) {
+            $query->where('nome', 'Professor');
+        })->get();
+
+        return view('pagina_turmas', [
+            'turmas' => $this->listarTurmas(),
+            'instituicoes' => $instituicoes,
+            'conselheiros' => $conselheiros
+        ]);
     }
 
 
