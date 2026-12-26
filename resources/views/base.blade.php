@@ -47,10 +47,7 @@
         </nav>
 
     <div class="container">
-        <!-- Mensagens -->
         <div id="rowMensagem" class="row mt-3">
-<<<<<<< HEAD
-            @yield('divMensagem')
             @if($errors->any())
 
             <div class="alert alert-danger">
@@ -64,9 +61,26 @@
             </div>
 
         @endif
-=======
+            @if(session('mensagem'))
 
-            @yield('divMensagem')
+                <div class="col-12 d-flex justify-content-center mt-3">
+
+                    <div class="alert alert-dismissible alert-success
+                                col-12 col-md-10 col-lg-8">
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Fechar">
+                        </button>
+
+                        <p class="mb-0">{{ session('mensagem') }}</p>
+
+                    </div>
+
+                </div>
+
+            @endif
 
             @if($errors->any())
 
@@ -93,9 +107,7 @@
 
             @endif
 
->>>>>>> funcionalidade_funcoes
         </div>
-
         <!-- Conteúdo principal -->
         <div class="row">
             <div class="col-12">
