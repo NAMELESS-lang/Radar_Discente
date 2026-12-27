@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Turma;
 use App\Models\Usuario;
+use App\Models\Curso;
+use App\Models\Disciplina;
 use App\Models\InstituicaoEnsino;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -28,38 +30,37 @@ class TurmaController extends Controller
 
         $turma->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Turma cadastrada com sucesso!',
-            'dados' => $turma->load([
-                'curso',
-                'conselheiro',
-                'instituicaoEnsino'
-            ])
-        ], 201);
+        redirect()->route('gerenciar.turmas')
+            ->with(['mensagem' => 'Turma cadastrada com sucesso!']);
     }
 
 
     // Busca os dados de uma turma para edição
-    public function editarTurma(int $id): JsonResponse
+    public function editarTurma(Request $request)
     {
         $turma = Turma::with([
             'curso',
             'conselheiro',
             'instituicaoEnsino'
-        ])->find($id);
+        ])->find($request['id']);
 
         if ($turma === null) {
-            return response()->json([
-                'sucesso' => false,
-                'mensagem' => 'Turma não encontrada!'
-            ], 404);
+            redirect()->route('gerenciar.turmas')
+            ->with(['mensagem' => 'Turma não encontrada!']);
         }
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $turma
-        ], 200);
+        $professores = Usuario::whereHas('funcoes', function ($query) {
+            $query->where('nome', 'Professor');
+        })->get();
+
+        $discplinas = Disciplina::all();
+
+        return view('pagina_edicao_turma',[
+            'turma'=>$turma,
+            'professorDisciplina' => "",
+            'disciplinas'=>$discplinas,
+            'professores'=> $professores
+        ]);
     }
 
 
@@ -87,15 +88,8 @@ class TurmaController extends Controller
 
         $turma->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Turma atualizada com sucesso!',
-            'dados' => $turma->load([
-                'curso',
-                'conselheiro',
-                'instituicaoEnsino'
-            ])
-        ], 200);
+        redirect()->route('turma.editar')
+            ->with(['mensagem' => 'Turma atualizada com sucesso!']);
     }
 
 
@@ -146,15 +140,20 @@ class TurmaController extends Controller
     }
 
 
-    // Busca uma turma pelo ID
-    public function buscarId(int $id): JsonResponse
-    {
-        return $this->editarTurma($id);
+    // Para uso no formulário de pesquisa
+    public function buscarTurma(Request $request){
+        if ($request->filled('nome')) {
+            return $this->buscarNome($request);
+        }
+        if ($request->filled('numero')) {
+            return $this->buscarNumero($request);
+        }
+        return redirect()->route('gerenciar.turmas');
     }
 
 
     // Pesquisa turmas pelo nome
-    public function buscarNome(Request $request): JsonResponse
+    public function buscarNome(Request $request)
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255']
@@ -167,18 +166,16 @@ class TurmaController extends Controller
         ])
         ->where('nome', 'like', '%' . $dados['nome'] . '%')
         ->orderBy('nome')
-        ->paginate(10)
-        ->withQueryString();
+        ->get()
+        ->toArray();
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $turmas
-        ], 200);
+        return redirect()->route('gerenciar.turmas')
+            ->with(['turmasBuscadas' => $turmas, 'mensagem' => 'Pesquisa realizada com sucesso!']);
     }
 
 
     // Pesquisa turmas pelo número
-    public function buscarNumero(Request $request): JsonResponse
+    public function buscarNumero(Request $request)
     {
         $dados = $request->validate([
             'numero' => ['required', 'integer', 'min:1']
@@ -191,13 +188,11 @@ class TurmaController extends Controller
         ])
         ->where('numero', $dados['numero'])
         ->orderBy('nome')
-        ->paginate(10)
-        ->withQueryString();
+        ->get()
+        ->toArray();
 
-        return response()->json([
-            'sucesso' => true,
-            'dados' => $turmas
-        ], 200);
+        return redirect()->route('gerenciar.turmas')
+            ->with(['turmasBuscadas' => $turmas, 'mensagem' => 'Pesquisa realizada com sucesso!']);
     }
 
 
@@ -223,11 +218,19 @@ class TurmaController extends Controller
             $query->where('nome', 'Professor');
         })->get();
 
+        $cursos = Curso::all();
+
+
         return view('pagina_turmas', [
             'turmas' => $this->listarTurmas(),
+            'cursos' => $cursos,
             'instituicoes' => $instituicoes,
             'conselheiros' => $conselheiros
         ]);
+    }
+
+    public function vincularProfessorDisciplina(){
+
     }
 
 

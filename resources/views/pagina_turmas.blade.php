@@ -47,7 +47,6 @@
                            placeholder="Digite o nome da turma"
                            required>
                 </div>
-
                 <div>
                     <label for="nomeCadastro" class="form-label mt-2">
                         Número da turma
@@ -55,10 +54,11 @@
 
                     <input type="number"
                            class="form-control"
-                           name="nome"
+                           name="numero"
                            id="numero"
                            placeholder="Número da turma"
                            required>
+
                 </div>
 
                 <div>
@@ -74,11 +74,23 @@
                 </div>
 
                 <div>
+                    <label for="cursoCadastro" class="form-label mt-2">Curso</label>
+
+                    <select class="form-select" name="id_curso" id="cursoCadastro" required>
+                       @forelse ($cursos as $curso)
+                            <option  value="{{$curso->id_curso}}">{{$curso->nome}}</option>
+                        @empty
+                            <option value="" disabled selected>Não há cursos cadastrados</option>
+                        @endforelse
+                    </select>
+                </div>
+
+                <div>
                     <label for="conselheiroCadastro" class="form-label mt-2">Conselheiro</label>
 
-                    <select class="form-select" name="idConselheiroCadastro" id="conselheiroCadastro" required>
+                    <select class="form-select" name="id_conselheiro" id="conselheiroCadastro" required>
                        @forelse ($conselheiros as $conselheiro)
-                            <option  value="{{$conselheiro->id_usuario}}">{{$conselheiro    ->nome}}</option>
+                            <option  value="{{$conselheiro->id_usuario}}">{{$conselheiro->nome}}</option>
                         @empty
                             <option value="" disabled selected>Não há usuário cadastradas com condição de conselheiro</option>
                         @endforelse
@@ -112,7 +124,7 @@
     <!-- Pesquisa -->
     <div class="col-12 col-md-6">
 
-        <form id="formBusca" action="{{ route('turma.buscar_nome') }}" method="GET">
+        <form id="formBusca" action="{{ route('turma.buscar') }}" method="GET">
 
             <fieldset>
 
@@ -128,8 +140,20 @@
                            id="nomeBuscar"
                            name="nome"
                            value="{{ old('nome', session('nomeBuscado')) }}"
-                           required
                            placeholder="Digite o nome da turma">
+                </div>
+
+                <div>
+                    <label for="nomeBuscar" class="form-label mt-2">
+                        Número da Turma
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="numeroBuscar"
+                           name="numero"
+                           value="{{ old('numero', session('numeroBuscado')) }}"
+                           placeholder="Digite o número da turma">
                 </div>
 
                 <div class="d-grid d-sm-flex gap-2 mt-3">
@@ -186,11 +210,15 @@
                             </td>
                             <td>
                                 <input type="text" class="form-control form-control-sm"
+                                       name="nome" value="{{ $turmaBuscada['numero'] }}" style="min-width:150px" disabled>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm"
                                        name="nome" value="{{ $turmaBuscada['conselheiro']['nome'] }}" style="min-width:150px" disabled>
                             </td>
                             <td>
                                 <input type="text" class="form-control form-control-sm"
-                                       name="nome" value="{{ $turmaBuscada['instituicaoEnsino']['nome'] }}" style="min-width:150px" disabled>
+                                       name="nome" value="{{$turmaBuscada['instituicao_ensino']['nome']}}" style="min-width:150px" disabled>
                             </td>
                             <td class="text-nowrap">
                                 <button type="button" class="btn btn-warning btn-sm botaoEditar">
@@ -229,35 +257,81 @@
                 </thead>
                 <tbody>
                     @forelse($turmas as $turma)
-                        <tr data-id="{{ $turma->id_turma }}">
-                            <th scope="row">
-                                <input type="text" class="form-control form-control-sm"
-                                       name="id" value="{{ $turma->id_turma }}" style="width:70px" readonly>
-                            </th>
-                            <td>
-                                <input type="text" class="form-control form-control-sm"
-                                       name="nome" value="{{ $turma->nome }}" style="min-width:150px" disabled>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control form-control-sm"
-                                       name="nome" value="{{ $turma->conselheiro->nome }}" style="min-width:150px" disabled>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control form-control-sm"
-                                       name="nome" value="{{ $turma->instituicao->nome }}" style="min-width:150px" disabled>
-                            </td>
-                            <td class="text-nowrap">
-                                <button type="button" class="btn btn-warning btn-sm botaoEditar">
-                                    <i class="bi bi-pencil-square"></i> Editar
-                                </button>
-                                <button type="button" class="btn btn-danger btn-sm botaoExcluir"
-                                        data-id="{{ $turma->id_turma }}">
-                                    <i class="bi bi-trash"></i> Excluir
-                                </button>
+                <form id="formEditarExcluir" action="{{route('turma.editar')}}" method="GET">
+                    <tr data-id="{{ $turma->id_turma }}">
+
+                        <!-- ID -->
+                        <th scope="row">
+                            <input type="text"
+                                class="form-control form-control-sm"
+                                name="id"
+                                value="{{ $turma->id_turma }}"
+                                style="width:70px"
+                                readonly>
+                        </th>
+
+                        <!-- Nome -->
+                        <td>
+                            <input type="text"
+                                class="form-control form-control-sm"
+                                name="nome"
+                                value="{{ $turma->nome }}"
+                                disabled>
+                        </td>
+
+                        <!-- Número -->
+                        <td>
+                            <input type="number"
+                                class="form-control form-control-sm"
+                                name="numero"
+                                value="{{ $turma->numero }}"
+                                disabled>
+                        </td>
+
+                        <!-- Conselheiro -->
+                        <td>
+                            <input type="text"
+                                class="form-control form-control-sm"
+                                name="conselheiro"
+                                value="{{ $turma->conselheiro->nome }}"
+                                disabled>
+                        </td>
+
+                        <!-- Instituição -->
+                        <td>
+                            <input type="text"
+                                class="form-control form-control-sm"
+                                name="instituicao"
+                                value="{{ $turma->instituicaoEnsino->nome }}"
+                                disabled>
+                        </td>
+
+                        <!-- Ações -->
+                        <td class="text-nowrap">
+
+                            <button type="submit"
+                                    class="btn btn-warning btn-sm botaoEditar">
+                                <i class="bi bi-pencil-square"></i> Editar
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm botaoExcluir"
+                                    data-id="{{ $turma->id_turma }}">
+                                <i class="bi bi-trash"></i> Excluir
+                            </button>
+
+                        </td>
+                        </form>
+                    </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                Nenhuma turma cadastrada!
                             </td>
                         </tr>
-                    @empty
-                        <tr><td colspan="3" class="text-center">Nenhuma turma cadastrada!</td></tr>
+
                     @endforelse
                 </tbody>
             </table>
@@ -267,5 +341,90 @@
         </div>
     </div>
 </div>
+
+@stop
+
+@section('scripts')
+$(document).ready(function() {
+
+     // Exibir mensagens
+
+    function exibirMensagem(mensagem, tipo) {
+
+        var rowMensagem = $('#rowMensagem');
+
+        rowMensagem.removeClass('d-none');
+
+        rowMensagem.html(`
+            <div class="col-12 d-flex justify-content-center mt-3">
+
+                <div class="alert alert-dismissible alert-${tipo}
+                            col-12 col-md-10 col-lg-8">
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Fechar">
+                    </button>
+
+                    <p id="mensagem" class="mb-0"></p>
+
+                </div>
+
+            </div>
+        `);
+
+        $('#mensagem').text(mensagem);
+
+    }
+
+    $(document).on('click', '.botaoExcluir', function(){
+        var idTurma = $(this).data('id');
+        if (!confirm('Deseja realmente excluir este usuário?')) {
+            return;
+        }
+
+        $.ajax({
+
+            url: "{{ route('turma.deletar') }}",
+
+            method: 'DELETE',
+
+            data: {
+                id: idTurma,
+                _token: "{{ csrf_token() }}"
+            },
+
+            dataType: 'json'
+
+        })
+
+        .done(function(resposta) {
+
+            exibirMensagem(
+                resposta.mensagem,
+                'success'
+            );
+
+            // Remove o registro das duas tabelas
+
+            $('tr[data-id]').filter(function() {
+
+                return String($(this).data('id')) === String(idUsuario);
+
+            }).remove();
+
+        }).fail(function(xhr) {
+
+            exibirMensagem(
+                xhr.responseJSON?.mensagem
+                ?? xhr.responseJSON?.message
+                ?? 'Erro ao excluir usuário!',
+                'danger'
+            );
+
+        });
+    });
+});
 
 @stop

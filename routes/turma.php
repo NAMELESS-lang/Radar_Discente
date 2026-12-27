@@ -8,17 +8,21 @@ Route::name('turma.')->middleware(['auth','eAdministrador'])->group(function () 
 
         Route::post('/cadastrarturma', 'cadastrarTurma')->name('cadastrar');
 
+        Route::get('editarTurma','editarTurma')->name('editar');
+
         Route::put('/atualizarturma', 'atualizarTurma')->name('atualizar');
 
         Route::delete('/deletarturma', 'deletarTurma')->name('deletar');
 
         Route::get('/listarturmas', 'listarTurmas')->name('listar');
 
+        Route::get('/buscar','buscarTurma')->name('buscar');
+
         Route::get('/buscarturmapornome', 'buscarNome')->name('buscar_nome');
 
         Route::get('/buscarturmapornumero', 'buscarNumero')->name('buscar_numero');
 
-        Route::get('/buscarturmaporid/{id}', 'buscarId')->whereNumber('id')->name('buscar_id');
+        Route::post('/vinculardrofessordisciplina','vincularProfessorDisciplina')->name('vincular');
 
     });
 });
