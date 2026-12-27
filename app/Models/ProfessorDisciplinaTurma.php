@@ -8,31 +8,42 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ProfessorDisciplinaTurma extends Model
 {
     protected $table = 'professor_disciplina_turma';
-        
+
     protected $primaryKey = 'id_professor_disciplina_turma';
 
     protected $fillable = [
-        'id_discplina',
+        'id_disciplina',
         'id_turma',
-        'id_usuario'
-        ];
+        'id_professor'
+    ];
 
-    // Define o relacionamento 1:N da tabela associativa com disciplina
-    public function Disciplina(): BelongsTo
+    // O vínculo pertence a uma disciplina.
+    public function disciplina(): BelongsTo
     {
-        return $this->BelongsTo(Disciplina::class, 'id_discplina','id_disciplina');
+        return $this->belongsTo(
+            Disciplina::class,
+            'id_disciplina',
+            'id_disciplina'
+        );
     }
 
-    // Define o relacionamento 1:N da tabela associativa com turma
-    public function Turma(): BelongsTo
+    // O vínculo pertence a uma turma.
+    public function turma(): BelongsTo
     {
-        return $this->BelongsTo(Turma::class, 'id_turma','id_turma');
+        return $this->belongsTo(
+            Turma::class,
+            'id_turma',
+            'id_turma'
+        );
     }
 
-    // Define o relacionamento 1:N da tabela associativa com usuario
-    public function Usuario(): BelongsTo
+    // O vínculo pertence a um professor.
+    public function usuario(): BelongsTo
     {
-        return $this->BelongsTo(Usuario::class, 'id_usuario','id_usuario');
+        return $this->belongsTo(
+            Usuario::class,
+            'id_professor',
+            'id_usuario'
+        );
     }
-    
 }

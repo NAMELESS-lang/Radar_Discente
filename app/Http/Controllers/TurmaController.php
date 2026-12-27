@@ -46,7 +46,7 @@ class TurmaController extends Controller
         ])->find($request['id']);
 
         if ($turma === null) {
-            redirect()->route('gerenciar.turmas')
+             return redirect()->route('gerenciar.turmas')
             ->with(['mensagem' => 'Turma não encontrada!']);
         }
 
@@ -67,7 +67,11 @@ class TurmaController extends Controller
         $professorDisciplina = ProfessorDisciplinaTurma::with([
             'usuario',
             'disciplina'
-        ])->find($request['id']);
+        ])
+        ->where('id_turma', $turma->id_turma)
+        ->orderBy('id_professor_disciplina_turma')
+        ->paginate(5)
+        ->withQueryString();
 
         return view('pagina_edicao_turma',[
             'turma'=> $turma,
@@ -246,8 +250,22 @@ class TurmaController extends Controller
         ]);
     }
 
-    public function vincularProfessorDisciplina(){
+    public function vincularProfessorDisciplina(Request $request){
+        $dadosValidos = $request->validate([
+            'id_turma'=> ['required','integer','min:1'],
+            'id_professor' =>['required','integer','min:1'],
+            'id_disciplina' => ['required','integer','min:1']
+        ]);
 
+        $professorDisciplina = new ProfessorDisciplinaTurma();
+        $professorDisciplina->id_turma = $dadosValidos['id_turma'];
+        $professorDisciplina->id_professor = $dadosValidos['id_professor'];
+        $professorDisciplina->id_disciplina = $dadosValidos['id_disciplina'];
+
+        $professorDisciplina->save();
+
+        return redirect()->route('turma.editar',[ 'id' => $dadosValidos['id_turma']])
+            ->with(['mensagem' => 'Vínculo realizado com sucesso!']);
     }
 
 

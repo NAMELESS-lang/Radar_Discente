@@ -39,6 +39,11 @@
 
                 <legend class="mt-4">Editar Turma</legend>
 
+                <input type="hidden"
+                                class="form-control form-control-sm"
+                                name="id"
+                                value="{{ $turma->id_turma }}">
+
                 <div>
                     <label for="nomeCadastro" class="form-label mt-2">
                         Nome da Turma
@@ -150,12 +155,18 @@
         <form action="{{route('turma.vincular')}}" method="POST">
             <fieldset class="border rounded shadow-sm p-4 h-100">
                 <legend class="mt-4">Víncular Disciplinas</legend>
+
+                <input type="hidden"
+                                class="form-control form-control-sm"
+                                name="id_turma"
+                                value="{{ $turma->id_turma }}">
+
                 <div>
                         <label for="cursoCadastro" class="form-label mt-2">Professor</label>
 
                         <select class="form-select" name="id_professor" id="professorVinculo" required>
                         @forelse ($professores as $professor)
-                                <option  value="{{$professor->id_usuario}}">{{$professor->nome}}</option>
+                                <option  value="{{$professor->id_usuario}}">{{$professor->nome}} - {{$professor->id_usuario}} </option>
                             @empty
                                 <option value="" disabled selected>Não há professores cadastrados</option>
                             @endforelse
@@ -183,6 +194,9 @@
 
                         </button>
                 </div>
+                <div class="alert alert-dismissible alert-info mt-3">
+                    <i class="bi bi-exclamation-diamond-fill"> A função "Vincular Disciplinas" representa qual professor leciona determinada disciplina para a turma.</i>
+                </div>
             </fieldset>
         </form>
     </div>
@@ -206,7 +220,7 @@
                             </thead>
                             <tbody>
                             <tbody>
-                                @forelse($turma->professoresDisciplinas as $professorDisciplina)
+                                @forelse($professoresDisciplinas as $professorDisciplina)
 
                                     <tr data-id="{{ $professorDisciplina->id_professor_disciplina_turma }}">
 
@@ -247,6 +261,9 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+                    <div class="mt-3">
+                        {{ $professoresDisciplinas->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
             </div>
