@@ -31,7 +31,7 @@
         <form id="formCadastro" action="{{ route('turma.cadastrar') }}" method="POST">
             @csrf
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Cadastrar Turma</legend>
 
@@ -126,7 +126,7 @@
 
         <form id="formBusca" action="{{ route('turma.buscar') }}" method="GET">
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Buscar Turma</legend>
 
@@ -183,7 +183,7 @@
 
 @if(session()->has('turmasBuscadas'))
 <div class="row mt-4" id="divBusca">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Turmas encontradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -244,7 +244,7 @@
 @endif
 
 <div class="row mt-4" id="divListagem">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Turmas cadastradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">

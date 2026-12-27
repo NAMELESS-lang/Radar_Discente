@@ -6,6 +6,7 @@ use App\Models\Turma;
 use App\Models\Usuario;
 use App\Models\Curso;
 use App\Models\Disciplina;
+use App\Models\ProfessorDisciplinaTurma;
 use App\Models\InstituicaoEnsino;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -55,17 +56,33 @@ class TurmaController extends Controller
 
         $discplinas = Disciplina::all();
 
+        $instituicoes = InstituicaoEnsino::all();
+
+        $conselheiros = Usuario::whereHas('funcoes', function ($query) {
+            $query->where('nome', 'Professor');
+        })->get();
+
+        $cursos = Curso::all();
+
+        $professorDisciplina = ProfessorDisciplinaTurma::with([
+            'usuario',
+            'disciplina'
+        ])->find($request['id']);
+
         return view('pagina_edicao_turma',[
-            'turma'=>$turma,
-            'professorDisciplina' => "",
-            'disciplinas'=>$discplinas,
-            'professores'=> $professores
+            'turma'=> $turma,
+            'professoresDisciplinas' => $professorDisciplina,
+            'disciplinas'=> $discplinas,
+            'professores'=> $professores,
+            'cursos' => $cursos,
+            'instituicoes' => $instituicoes,
+            'conselheiros' => $conselheiros
         ]);
     }
 
 
     // Atualiza os dados de uma turma
-    public function atualizarTurma(Request $request): JsonResponse
+    public function atualizarTurma(Request $request)
     {
         $dados = $this->validarDados($request);
         $dadosId = $request->validate([
