@@ -16,7 +16,7 @@ use Illuminate\View\View;
 class TurmaController extends Controller
 {
     // Cadastra uma nova turma
-    public function cadastrarTurma(Request $request): JsonResponse
+    public function cadastrarTurma(Request $request)
     {
         $dados = $this->validarDados($request);
 

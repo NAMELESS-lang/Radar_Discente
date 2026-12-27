@@ -9,7 +9,7 @@ Route::name('usuario.')->middleware(['auth', 'eAdministrador'])->group(function 
         Route::put('/atualizarusuario', 'atualizarUsuario')->name('atualizar');
         Route::delete('/deletarusuario', 'deletarUsuario')->name('deletar');
         Route::get('/listarusuarios', 'listarUsuarios')->name('listar');
-        Route::get('/buscar', 'buscarUsuario')->name('buscar');
+        Route::get('/buscarUsuario', 'buscarUsuario')->name('buscarUsuario');
         Route::get('/buscarusuariopornome', 'buscarNome')->name('buscar_nome');
         Route::get('/buscarusuarioporemail', 'buscarEmail')->name('buscar_email');
     });

@@ -122,7 +122,7 @@
     <!-- Pesquisa -->
     <div class="col-12 col-md-6">
 
-        <form id="formBusca" method="GET" action="{{route('usuario.buscar')}}">
+        <form id="formBusca" method="GET" action="{{route('usuario.buscarUsuario')}}">
 
             <fieldset>
 
