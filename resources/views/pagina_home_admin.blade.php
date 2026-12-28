@@ -51,13 +51,22 @@
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <th scope="row">Default</th>
-      <td>Column content</td>
-      <td>Column content</td>
-      <td>Column content</td>
-      <td><button type="button" class="btn btn-success"><i class="bi bi-person-fill-down"></i> Ver Alunos</button></td>
-    </tr>
+      @forelse($turmas as $turma)
+        <tr>
+            <th scope="row">{{$turma->curso->nome}} - {{$turma->nome}} - {{$turma->numero}}</th>
+            <td>Column content</td>
+            <td>Column content</td>
+            <td>Column content</td>
+            <td><button type="button" class="btn btn-success"><i class="bi bi-person-fill-down"></i> Ver Alunos</button></td>
+        </tr>
+        @empty
+
+        <tr>
+            <td colspan="5" class="text-center">
+                Nenhuma turma encontrada!
+            </td>
+        </tr>
+    @endforelse
   </tbody>
 </table>
 </div>

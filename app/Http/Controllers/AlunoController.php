@@ -120,6 +120,13 @@ class AlunoController extends Controller
             ->with(['alunosTurma'=> $alunos,'idAlunosTurma' => $dadosValidos['id']]);
     }
 
+    public static function listarRelatorioAlunosTurma(Request $request){
+        $dadosValidos = $request->validate([
+                ['id' => ['required', 'integer', 'min:1']]
+            ]);
+        $totalAlunos = Aluno::where('id_turma','=',$dadosValidos['id'])->count();
+    }
+
     public function gerenciarAlunos(): View
     {
         return view('pagina_alunos', [
