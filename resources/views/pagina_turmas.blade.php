@@ -31,7 +31,7 @@
         <form id="formCadastro" action="{{ route('turma.cadastrar') }}" method="POST">
             @csrf
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Cadastrar Turma</legend>
 
@@ -126,7 +126,7 @@
 
         <form id="formBusca" action="{{ route('turma.buscar') }}" method="GET">
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Buscar Turma</legend>
 
@@ -183,8 +183,8 @@
 
 @if(session()->has('turmasBuscadas'))
 <div class="row mt-4" id="divBusca">
-    <div class="col-12">
-        <h4>turmas encontradas</h4>
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
+        <h4>Turmas encontradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead>
@@ -201,7 +201,7 @@
                     @forelse(session('turmasBuscadas') as $turmaBuscada)
                         <tr data-id="{{ $turmaBuscada['id_turma'] }}">
                             <th scope="row">
-                                <input type="text" class="form-control form-control-sm"
+                                <input form="formBuscaEdicao" type="text" class="form-control form-control-sm"
                                        name="id" value="{{ $turmaBuscada['id_turma'] }}" style="width:70px" readonly>
                             </th>
                             <td>
@@ -221,9 +221,12 @@
                                        name="nome" value="{{$turmaBuscada['instituicao_ensino']['nome']}}" style="min-width:150px" disabled>
                             </td>
                             <td class="text-nowrap">
-                                <button type="button" class="btn btn-warning btn-sm botaoEditar">
+                                <a href="{{ route('turma.editar', ['id' => $turmaBuscada['id_turma']]) }}"
+                                class="btn btn-warning btn-sm">
+
                                     <i class="bi bi-pencil-square"></i> Editar
-                                </button>
+
+                                </a>
                                 <button type="button" class="btn btn-danger btn-sm botaoExcluir"
                                         data-id="{{ $turmaBuscada['id_turma'] }}">
                                     <i class="bi bi-trash"></i> Excluir
@@ -241,7 +244,7 @@
 @endif
 
 <div class="row mt-4" id="divListagem">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Turmas cadastradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -410,7 +413,7 @@ $(document).ready(function() {
 
             $('tr[data-id]').filter(function() {
 
-                return String($(this).data('id')) === String(idUsuario);
+                return String($(this).data('id')) === String(idTurma);
 
             }).remove();
 

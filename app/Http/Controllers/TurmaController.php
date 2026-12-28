@@ -6,6 +6,7 @@ use App\Models\Turma;
 use App\Models\Usuario;
 use App\Models\Curso;
 use App\Models\Disciplina;
+use App\Models\ProfessorDisciplinaTurma;
 use App\Models\InstituicaoEnsino;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 class TurmaController extends Controller
 {
     // Cadastra uma nova turma
-    public function cadastrarTurma(Request $request): JsonResponse
+    public function cadastrarTurma(Request $request)
     {
         $dados = $this->validarDados($request);
 
@@ -45,7 +46,7 @@ class TurmaController extends Controller
         ])->find($request['id']);
 
         if ($turma === null) {
-            redirect()->route('gerenciar.turmas')
+             return redirect()->route('gerenciar.turmas')
             ->with(['mensagem' => 'Turma não encontrada!']);
         }
 
@@ -55,17 +56,37 @@ class TurmaController extends Controller
 
         $discplinas = Disciplina::all();
 
+        $instituicoes = InstituicaoEnsino::all();
+
+        $conselheiros = Usuario::whereHas('funcoes', function ($query) {
+            $query->where('nome', 'Professor');
+        })->get();
+
+        $cursos = Curso::all();
+
+        $professorDisciplina = ProfessorDisciplinaTurma::with([
+            'usuario',
+            'disciplina'
+        ])
+        ->where('id_turma', $turma->id_turma)
+        ->orderBy('id_professor_disciplina_turma')
+        ->paginate(5)
+        ->withQueryString();
+
         return view('pagina_edicao_turma',[
-            'turma'=>$turma,
-            'professorDisciplina' => "",
-            'disciplinas'=>$discplinas,
-            'professores'=> $professores
+            'turma'=> $turma,
+            'professoresDisciplinas' => $professorDisciplina,
+            'disciplinas'=> $discplinas,
+            'professores'=> $professores,
+            'cursos' => $cursos,
+            'instituicoes' => $instituicoes,
+            'conselheiros' => $conselheiros
         ]);
     }
 
 
     // Atualiza os dados de uma turma
-    public function atualizarTurma(Request $request): JsonResponse
+    public function atualizarTurma(Request $request)
     {
         $dados = $this->validarDados($request);
         $dadosId = $request->validate([
@@ -88,7 +109,7 @@ class TurmaController extends Controller
 
         $turma->save();
 
-        redirect()->route('turma.editar')
+        return redirect()->route('turma.editar',['id' => $dadosId['id']])
             ->with(['mensagem' => 'Turma atualizada com sucesso!']);
     }
 
@@ -229,7 +250,45 @@ class TurmaController extends Controller
         ]);
     }
 
-    public function vincularProfessorDisciplina(){
+    public function vincularProfessorDisciplina(Request $request){
+        $dadosValidos = $request->validate([
+            'id_turma'=> ['required','integer','min:1'],
+            'id_professor' =>['required','integer','min:1'],
+            'id_disciplina' => ['required','integer','min:1']
+        ]);
+
+        $professorDisciplina = new ProfessorDisciplinaTurma();
+        $professorDisciplina->id_turma = $dadosValidos['id_turma'];
+        $professorDisciplina->id_professor = $dadosValidos['id_professor'];
+        $professorDisciplina->id_disciplina = $dadosValidos['id_disciplina'];
+
+        $professorDisciplina->save();
+
+        return redirect()->route('turma.editar',[ 'id' => $dadosValidos['id_turma']])
+            ->with(['mensagem' => 'Vínculo realizado com sucesso!']);
+    }
+
+    public function excluirVinculoProfessorDisciplina(Request $request): JsonResponse{
+        $dadosValidos = $request->validate([
+            'id'=> ['required','integer','min:1']
+            ]);
+
+        $professorDisciplina = ProfessorDisciplinaTurma::find($dadosValidos['id']);
+
+
+        if($professorDisciplina == null){
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'Vínculo não encontrado!'
+            ], 404);
+        }
+
+        $professorDisciplina->delete();
+        
+        return response()->json([
+            'sucesso' => true,
+            'mensagem' => 'Vínculo excluído com sucesso!'
+        ], 200);
 
     }
 

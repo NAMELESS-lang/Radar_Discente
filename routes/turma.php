@@ -24,5 +24,7 @@ Route::name('turma.')->middleware(['auth','eAdministrador'])->group(function () 
 
         Route::post('/vinculardrofessordisciplina','vincularProfessorDisciplina')->name('vincular');
 
+        Route::delete('/excluirvinculoprofessordisciplina','excluirVinculoProfessorDisciplina')->name('excluir_vinculo');
+
     });
 });

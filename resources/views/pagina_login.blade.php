@@ -32,7 +32,7 @@
             <div class="col-12 d-flex justify-content-center">
                <form class="col-12 col-sm-10 col-md-8 col-lg-6" method="POST" action="{{ route('acesso.login') }}">
                 @csrf
-                <fieldset>
+                <fieldset class="border rounded shadow-sm p-4 h-100">
                     <div>
                         <label for="email" class="form-label mt-4" ><h5>Email</h5></label>
                         <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Digite seu e-mail">

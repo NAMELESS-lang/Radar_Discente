@@ -21,7 +21,7 @@
         <form id="formCadastro" action="{{ route('instituicao.cadastrar') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Cadastrar instituição</legend>
 
@@ -71,7 +71,7 @@
 
         <form id="formBusca" action="{{ route('instituicao.buscar_nome') }}" method="GET">
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Buscar instituição</legend>
 
@@ -116,7 +116,7 @@
 
 @if(session()->has('instituicoesBuscadas'))
 <div class="row mt-4" id="divBusca">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Instituições encontradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -167,7 +167,7 @@
 @endif
 
 <div class="row mt-4" id="divListagem">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Instituições cadastradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">

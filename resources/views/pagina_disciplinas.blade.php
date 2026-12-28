@@ -31,7 +31,7 @@
         <form id="formCadastro" action="{{ route('disciplina.cadastrar') }}" method="POST">
             @csrf
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Cadastrar disciplina</legend>
 
@@ -76,7 +76,7 @@
 
         <form id="formBusca" action="{{ route('disciplina.buscar_nome') }}" method="GET">
 
-            <fieldset>
+            <fieldset class="border rounded shadow-sm p-4 h-100">
 
                 <legend class="mt-4">Buscar disciplina</legend>
 
@@ -121,7 +121,7 @@
 
 @if(session()->has('disciplinasBuscadas'))
 <div class="row mt-4" id="divBusca">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Disciplinas encontradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -164,7 +164,7 @@
 @endif
 
 <div class="row mt-4" id="divListagem">
-    <div class="col-12">
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
         <h4>Disciplinas cadastradas</h4>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
