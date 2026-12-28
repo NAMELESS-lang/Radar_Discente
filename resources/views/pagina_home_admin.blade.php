@@ -40,38 +40,25 @@
 </div>
 <div class="row mt-4">
     <h3>Turmas</h3>
-    <div class="accordion" id="accordionExample">
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="headingOne">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                    Administração - ADM 11
-                </button>
-            </h2>
-            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample" style="">
-            <div class="accordion-body">
-               <table class="table table-hover">
-                <thead>
-                    <tr>
-                    <th scope="col">Total de Alunos</th>
-                    <th scope="col">Observações</th>
-                    <th scope="col">Chamados Ativos</th>
-                    <th scope="col">Ações</th>
-                    </tr>
-                </thead> 
-                    <tbody>
-                        <tr>
-                            <th scope="row">50</th>
-                            <td>30</td>
-                            <td>4</td>
-                            <td>
-                                <button class="btn btn-primary">Ver turma</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            </div>
-        </div>
-    </div>
+    <table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Column heading</th>
+      <th scope="col">Column heading</th>
+      <th scope="col">Column heading</th>
+      <th scope="col">Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Default</th>
+      <td>Column content</td>
+      <td>Column content</td>
+      <td>Column content</td>
+      <td><button type="button" class="btn btn-success"><i class="bi bi-person-fill-down"></i> Ver Alunos</button></td>
+    </tr>
+  </tbody>
+</table>
 </div>
 @stop

@@ -218,7 +218,7 @@ class TurmaController extends Controller
 
 
     // Lista todas as turmas de maneira paginada
-    public function listarTurmas()
+    public static function listarTurmas()
     {
         $turmas = Turma::with([
             'curso',

@@ -9,5 +9,6 @@ Route::name('aluno.')->middleware(['auth', 'eAdministrador'])->group(function ()
         Route::put('/atualizaraluno', 'atualizarAluno')->name('atualizar');
         Route::delete('/deletaraluno', 'deletarAluno')->name('deletar');
         Route::get('/buscaraluno', 'buscarAluno')->name('buscar');
+        Route::get('/listaralunosporturmahome','listarAlunosPorTurmaHome')->name('listar_home');
     });
 });

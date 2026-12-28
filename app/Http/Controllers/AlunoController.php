@@ -109,6 +109,17 @@ class AlunoController extends Controller
         return $this->consultaAlunos()->orderBy('alunos.nome')->orderBy('alunos.id_aluno')->paginate(5);
     }
 
+    public function listarAlunosPorTurmaHome(Request $request){
+        $dadosValidos = $request->validate([
+            'id' => ['id' => ['required', 'integer', 'min:1']]
+            ]);
+        $alunos = Aluno::where('id_turma', '=', $dadosValidos['id'])
+        ->paginate(10)
+        ->withQueryString();
+        return redirect()->route('homeAdmin')
+            ->with(['alunosTurma'=> $alunos,'idAlunosTurma' => $dadosValidos['id']]);
+    }
+
     public function gerenciarAlunos(): View
     {
         return view('pagina_alunos', [
