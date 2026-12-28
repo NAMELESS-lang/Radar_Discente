@@ -13,6 +13,8 @@ use App\Http\Middleware\eAdministrador;
 
 Route::view('/home','base')->name('home');
 
+Route::view('/paginahomeadmin','pagina_home_admin')->name('homeAdmin');
+
 Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 
     // Páginas de Administrador

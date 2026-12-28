@@ -19,6 +19,9 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            if(Auth::user()->eAdministrador()){
+                return redirect()->route('homeAdmin');
+            }
             return view('/base');
         }
 
