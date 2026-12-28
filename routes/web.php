@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlunoController;
 use App\Http\Controllers\DisciplinaController;
 use App\Http\Controllers\FuncaoController;
 use App\Http\Controllers\InstituicaoEnsinoController;
@@ -16,9 +17,7 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 
     // Páginas de Administrador
     Route::middleware('eAdministrador')->group(function () {
-        Route::get('/gerenciaralunos', function () {
-            return view('welcome');
-        })->name('aluno');
+        Route::get('/gerenciaralunos', [AlunoController::class, 'gerenciarAlunos'])->name('alunos');
 
         Route::get('/gerenciarturmas', [TurmaController::class, 'gerenciarTurmas'])->name('turmas');
         

@@ -29,7 +29,7 @@
                             @if(Auth::user()->eAdministrador())
                                 <a class="dropdown-item" href="{{ route('gerenciar.usuarios') }}">Usuários</a>
                                 <a class="dropdown-item" href="{{ route('gerenciar.funcoes') }}">Funções</a>
-                                <a class="dropdown-item" href="#">Alunos</a>
+                                <a class="dropdown-item" href="{{ route('gerenciar.alunos') }}">Alunos</a>
                                 <a class="dropdown-item" href="{{ route('gerenciar.turmas') }}">Turmas</a>
                                 <a class="dropdown-item" href="#">Convites</a>
                                 <a class="dropdown-item" href="#">Conselhos</a>
