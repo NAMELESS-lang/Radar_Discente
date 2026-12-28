@@ -109,7 +109,7 @@ class TurmaController extends Controller
 
         $turma->save();
 
-        redirect()->route('turma.editar')
+        return redirect()->route('turma.editar',['id' => $dadosId['id']])
             ->with(['mensagem' => 'Turma atualizada com sucesso!']);
     }
 
@@ -266,6 +266,30 @@ class TurmaController extends Controller
 
         return redirect()->route('turma.editar',[ 'id' => $dadosValidos['id_turma']])
             ->with(['mensagem' => 'Vínculo realizado com sucesso!']);
+    }
+
+    public function excluirVinculoProfessorDisciplina(Request $request): JsonResponse{
+        $dadosValidos = $request->validate([
+            'id'=> ['required','integer','min:1']
+            ]);
+
+        $professorDisciplina = ProfessorDisciplinaTurma::find($dadosValidos['id']);
+
+
+        if($professorDisciplina == null){
+            return response()->json([
+                'sucesso' => false,
+                'mensagem' => 'Vínculo não encontrado!'
+            ], 404);
+        }
+
+        $professorDisciplina->delete();
+        
+        return response()->json([
+            'sucesso' => true,
+            'mensagem' => 'Vínculo excluído com sucesso!'
+        ], 200);
+
     }
 
 

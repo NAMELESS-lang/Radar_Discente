@@ -5,7 +5,7 @@
 @stop
 
 @section('botaoVoltar')
-    <a class="nav-link" href="{{ route('gerenciar.turmas') }}"><i class="bi bi-arrow-left-square"></i> Voltar</a>
+    <a class="nav-link" href="{{ route('gerenciar.turmas') }}"><i class="bi bi-arrow-left-square"></i> Página Anterior </a>
 @stop
 
 @section('linkInicio')
@@ -29,11 +29,12 @@
 <!-- Formulários -->
 <div class="row g-4">
 
-    <!-- Cadastro -->
+    <!-- Atualização -->
     <div class="col-6 col-md-6">
 
-        <form id="formCadastro" action="{{ route('turma.atualizar') }}" method="PUT">
+        <form id="formCadastro" action="{{ route('turma.atualizar') }}" method="POST">
             @csrf
+            @method('PUT')
 
             <fieldset class="border rounded shadow-sm p-4 h-100">
 
@@ -270,3 +271,89 @@
         </div>
 </div>
 @stop
+
+@section('scripts')
+
+$(document).ready(function() {
+
+     // Exibir mensagens
+
+    function exibirMensagem(mensagem, tipo) {
+
+        var rowMensagem = $('#rowMensagem');
+
+        rowMensagem.removeClass('d-none');
+
+        rowMensagem.html(`
+            <div class="col-12 d-flex justify-content-center mt-3">
+
+                <div class="alert alert-dismissible alert-${tipo}
+                            col-12 col-md-10 col-lg-8">
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Fechar">
+                    </button>
+
+                    <p id="mensagem" class="mb-0"></p>
+
+                </div>
+
+            </div>
+        `);
+
+        $('#mensagem').text(mensagem);
+
+    }
+
+    $(document).on('click', '.botaoExcluir', function(){
+        var idProfessorDisciplina = $(this).data('id');
+        if (!confirm('Deseja realmente excluir este usuário?')) {
+            return;
+        }
+
+        $.ajax({
+
+            url: "{{ route('turma.excluir_vinculo') }}",
+
+            method: 'DELETE',
+
+            data: {
+                id: idProfessorDisciplina,
+                _token: "{{ csrf_token() }}"
+            },
+
+            dataType: 'json'
+
+        })
+
+        .done(function(resposta) {
+
+            exibirMensagem(
+                resposta.mensagem,
+                'success'
+            );
+
+            // Remove o registro das duas tabelas
+
+            $('tr[data-id]').filter(function() {
+
+                return String($(this).data('id')) === String(idProfessorDisciplina);
+
+            }).remove();
+
+        }).fail(function(xhr) {
+
+            exibirMensagem(
+                xhr.responseJSON?.mensagem
+                ?? xhr.responseJSON?.message
+                ?? 'Erro ao excluir usuário!',
+                'danger'
+            );
+
+        });
+    });
+})
+@stop
+
