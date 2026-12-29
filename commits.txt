@@ -1,0 +1,136 @@
+41a4bc3 Desenvolvendo interface da home
+74dce10 Criando métodos para relatórios na home
+dc8c6ad Montando interface home admin
+98dea0d Merge branch 'funcionalidade_turmas' into develop
+432bddd Adicionado a funcionalidade de gerenciamento de alunos
+e790dd4 Adicionado a funcionalidade de exclusão e atualização em editar turma
+64f3403 Adicionando sistemas de vínculos a interface editar turma e adicionando recursos visuais
+3814957 Adicionando sistemas de vínculos a interface editar turma e adicionando recursos visuais
+18b65b9 Corrigido conflitos de nomes de rotas e implementando funcionalidade de gerenciar turmas
+ee74ef9 Criando interface para turmas
+dd92909 Corrigindo conflitos
+f7aa690 Implementado interface gerenciamento de cursos
+1895601 Construíndo interface gerenciamento de turmas
+e7968c1 realizando merge
+39bc5a1 realizando merge
+f1dab3a realizando merge
+40d3610 realizando merge
+847b7ab realizando merge
+f48802e Merge branch 'funcionalidade_funcoes' into develop
+52283ee ERRO
+f1a3bda Merge branch 'funcionalidade_funcoes' of github.com:NAMELESS-lang/Radar_Discente into funcionalidade_funcoes
+eac7fe3 Merge branch 'funcionalidade_usuario' of github.com:NAMELESS-lang/Radar_Discente into funcionalidade_usuarios
+9ef5ee4 Merge branch 'develop' of github.com:NAMELESS-lang/Radar_Discente into develop
+579e169 Corrigida a estrutura implementando somente ajax no processo de exclusão
+f89fbef Corrigida a estrutura implementando somente ajax no processo de exclusão
+05d4e23 Corrigida a estrutura implementando somente ajax no processo de exclusão
+c5aa047 Corrigida a estrutura implementando somente ajax no processo de exclusão
+26021c2 Concluída a interface de gerenciamento de usuários
+c262c80 Criando interface de gerencia de usuário com cadastro e busca feitos
+5102157 Merge branch 'develop' of github.com:NAMELESS-lang/Radar-Discente into teste
+da3bf80 juntarndo branches
+14df2e5 Adicionado interface de gerenciamento de funcoes
+1c24878 Implementado a página de gerenciamento de Instituições
+33aa780 Implementado a página de gerenciamento de funcoes
+3b78e2f Modelando página de gerência de funções
+7147085 Modelando página home
+8db0866 Corrigido erros do controller e config da aplicação e iniciando modelagem das interfaces do sistema
+300a80a Adicionado fluxo de login junto a interface
+9da9427 Criando interface de login e home
+dbd508a Correçoes
+3115b3a Adicionado o sistema de rotas para páginas do sistema e acesso a página de login
+6a518d2 Realizado o merge a branch funcionalidade_observacoes e acrescido os middlewares a suas rotas
+5f3049a Adicionado middlewares nas rotas para validações das regras de negócio
+4f68aac Merge branch 'criar_middlewares' into develop
+9a670d1 Adicionado middleware de validação se é conselheiro da turma e corrigido middleware eadministrador
+4f2fd93 Adicionado sistema de login e suas rotas básicas
+d2e3d53 Corrigido erros de merge
+69a4528 Configurado a classe usuario no config/auth e adicionado middleware de validação se é admin
+01c4041 Merge branch 'funcionalidade_professor_disciplina_turma' into develop
+e154330 Mesclado branche funcionalidade_pre_conselho e corrigido erros de merge
+e28920d Mesclado branche funcionalidade_disciplina e corrigido erros de merge
+0e5dc64 Mesclado branche funcionalidade_aluno e corrigido erros de merge
+c71edb2 Mesclado branche funcionalidade_turmas e corrigido erros de merge
+9902ac9 Mesclado branche funcionalidade_cursos e corrigido erros de merge
+1656ed8 Mesclado branche funcionalidade_convites e corrigido erros de merge
+df0b4cd Mesclado branches funcionalidade_usuario e cCorrigido erro de merge
+0b68b82 Mesclado branches funcionalidade_instituicao_ensino e funcionalidade_funcoes. Corrigido erro de merge com funcionalidade_funcoes
+2b6e34f Merge branch 'funcionalidade_instituicao_ensino' into develop
+cda90f2 Corrigido a model de ProfessorDisciplinaTurma
+2cf6148 Adicionado routes e controller para observacoes, e corrigida sua model
+fd46a19 Adicionado routes a conselhos
+6b6ecf2 Adicionado a routes e corrigido alguns méodos no controller de pr-e-conselhos
+79c8a08 Corrigido controller e adicionado routes para aluno
+0b80f3b Corrigido controller de turmas
+e2de6fe Adicionado a routes para turmas
+260b645 Adicionado a routes para convites e corrigido método de seu controller
+d01c6e9 Adicionado a routes para convites
+5a55259 Adicionado a Model, Controller e Routes para cursos
+f5a99df Corrigido método atualizar e deletar do controller da função e adicionado as rotas
+c20126a Merge branch 'develop' into funcionalidade_usuario
+3044905 Corrigido método atualizar e deletar do controller da função e adicionado as rotas
+66abcd6 Corrigindo método atualizarInstituiçãoEnsino no controller
+cd8e2fb Corrigido o caminho de salvar a logo da instituição e adaptado o deletarInstituicaoEnsino para receber um JSON
+b3615f1 Corrigido erro de nomes em model e controller e adicionado sistema de rotas a instituicao de ensino
+832722f Adicionando controller e model para Conselhos
+c6ff933 Merge branch 'migrations' into develop
+a914420 Adicionando migrate criação tabela conselhos
+6e591dc Adicionado o controller e a model de FechamentoSemestral
+bf98e42 Merge branch 'migrations' into develop
+1e6cc88 Adicionando migrate criação tabela fechamentos_semestrais
+c706363 Adicionado o controller e a model de PreConselho
+90a700b Merge branch 'develop' into funcionalidade_convites
+ea877bc Merge branch 'migrations' into develop
+8b7856e Corrigido método down da migration convites
+f319162 Adicionado o controller e model para convites
+bc19812 Merge branch 'migrations' into develop
+074f40a Adicionado a tabela convites
+879037f Adicionado controller e corrigido a model
+f0ff684 Adicionado controller e corrigido a model
+e6a128e Adicionado controller e corrigida a model de turma
+a604897 Adicionado os métodos CRUD e de busca para usuário e corrijida sua model
+49b92f4 Reformulando a model e  o controller de InstituicaoEnsino  para atender requisições por meio do AJAX
+d306487 Reformulando o controller de funções para atender requisições por meio do AJAX
+802e6be Corrigido o método listarFuncoes
+ac05be4 Adicionado o método cadastrarInstituicaoEnsino no controller
+c5beb12 Adicionado arquivo de rotas funcao à aplicação e adicionado a rota e método no controller ListarFuncao
+032ea1b Adicionado sistema de rotas e corrigido no da variavel da request
+2f0e090 Corrigido o método buscarFuncaoNome
+10529ed Adicionado validador de buscar a função no método cadastrarFuncao e atualizarFuncao
+299493e Adicionado o método editarFuncao e buscarFuncaoNome
+49d8ade Adicionado método atualizar função
+bf36849 Implementado função cadastrar e excluir funcão
+e105981 Merge branch 'funcionalidade_usuario' into funcionalidade_funcoes
+2edf3b8 Corrigido nome do método cadastrarUsuario
+ec7e2f3 Adicionado métodos principais UsuarioController
+b0682b0 Revert "Adicionado métodos principais UsuarioController"
+f4967ed Adicionado métodos principais UsuarioController
+c6f13c6 Merge branch 'criar_controllers' into develop
+6771178 Adicionado controladores para usuario, funcao, instituicao_ensino, turma, disciplina
+204be42 Adicionado rotas para usuario, turma, instituicao_ensino, funcao, disciplina
+bfdfe3d Adicionado model chamado
+62c1dea Adicionado model que representa relação de qual professor ministra qual disciplina para qual turma e a model disciplina
+592f0ab Adicionado models a branch develop
+e44982c Corrigido formatação de texto e relação alunos com turma
+8c0ee99 Adicionado model Observacao e adicionado relacionamento 1:N entre observao/usuario e observacao/aluno, assim como correções de relação entre as models
+8bf09bb Adicionado model aluno e corrigido nome da model para InstituicaoEnsino
+24a0f82 Adicionado atributo que referencia corretamente o nome da primary key em todas as models implementadas
+0566656 Corrigido o 1:N entre curso e turma e removendo relação entre curso e instituicao, e adicionando relação 1:1 entre usuario e curso (coordenador)
+f8042ae Corrigido o 1:N entre curso e turma e curso e instituicao
+8b04292 Criado a Model Turma e feito a relação 1:N  com curso, assim como a relação 1:N entre curso e instituicao
+ccbe8f2 Adicionado model Cursos e feito 1:N entre Instituicao e Curso
+bfbdf43 Adicionado model Funcoes, Instituicao, Usuario e o relacionamento N:N entre Usuario e Funcao, assim como 1:N entre Instituicao e Usuario
+dd2f574 Merge branch 'funcionalidade_funcoes' into criar_models
+01b9d23 Adicionado model Instituicao
+d23002e Adicionado model funcoes
+daa9b36 Adicionado tabela pre_conselhos
+fd5d3e6 Adicionado tabela professor_disciplina_turma e chamados
+195b4f8 Adicionado tabela disciplinas e observacoes
+44f4282 Adicionado tabela alunos e corrigido o down da migration 172842
+33a6bfb Adicionado tabela turmas e corrigido o método down da migration 141946
+c3312f8 Adicionado tabela cursos e relacionamento N:N em usuario e funcao
+5a5e349 Merge branch 'usuario' into instituicao_ensino
+b9bb220 Atualizando a tabela users
+3b59d62 Corrigindo o down da migration instituicao_ensino
+82fc5d0 Criando a migration para a tabela instituicoes_ensino
+e163542 Criando a migration para a tabela funções

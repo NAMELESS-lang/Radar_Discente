@@ -5,13 +5,13 @@
 @stop
 
 @section('conteudoPrincipal')
-    <div class="row justify-content-center">
+<div class="row justify-content-center">
             <!-- Logo -->
             <div class="col-12 col-sm-10 col-md-8 col-lg-6">
                 <img class="rounded mx-auto d-block w-25"  src="{{ asset('img/logo_sem_texto.png') }}" alt="Logo do sistema radar discente"/>
                 <h2 class="text-center">Radar Discente</h2>
             </div>
-    </div>
+</div>
 <div class="row mt-4">
     <div class="col-12 d-flex justify-content-around border rounded shadow-sm p-4 h-100">
         <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
