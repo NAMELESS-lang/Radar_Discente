@@ -7,6 +7,7 @@ use App\Http\Controllers\InstituicaoEnsinoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\TurmaController;
 use App\Http\Controllers\CursoController;
+use App\Http\Controllers\ObservacaoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\eAdministrador;
 
@@ -33,9 +34,7 @@ Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 
         Route::get('/gerenciardiscplinas', [DisciplinaController::class,'gerenciarDisciplinas'])->name('disciplinas');
 
-        Route::get('/gerenciarobservacoes', function () {
-            return view('welcome');
-        })->name('observacoes');
+        Route::get('/painelobservacao', [ObservacaoController::class,'painelObservacao'])->name('painel_observacao');
 
         Route::get('/gerenciarcursos', [CursoController::class,'gerenciarCursos'])->name('cursos');
 

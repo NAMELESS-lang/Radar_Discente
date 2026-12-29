@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Observacao extends Model
 {
@@ -15,7 +16,8 @@ class Observacao extends Model
         'descricao',
         'data',
         'id_aluno',
-        'id_observador'
+        'id_observador',
+        'id_disciplina'
     ];
 
     protected $casts = [
@@ -43,6 +45,17 @@ class Observacao extends Model
             Usuario::class,
             'id_observador',
             'id_usuario'
+        );
+    }
+
+    // Relacionamento N:1.
+    // Várias observações pertencem a uma disciplina.
+    public function disciplina(): BelongsTo
+    {
+        return $this->belongsTo(
+            Disciplina::class,
+            'id_disciplina',
+            'id_disciplina'
         );
     }
 }

@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Observacao;
+use App\Models\Aluno;
+use App\Models\Disciplina;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
 
 class ObservacaoController extends Controller
 {
@@ -20,6 +24,7 @@ class ObservacaoController extends Controller
         $observacao->data = now()->toDateString();
         $observacao->id_aluno = $dados['id_aluno'];
         $observacao->id_observador = 2;
+        $observacao->id_discplina = $dados['id_disciplina'];
 
         $observacao->save();
 
@@ -233,6 +238,44 @@ class ObservacaoController extends Controller
             'sucesso' => true,
             'dados' => $observacoes
         ], 200);
+    }
+
+    public function painelObservacao(Request $request){
+        $dadosValidos = $request->validate([
+            'id_aluno'=>['required', 'integer', 'min:1']
+        ]);
+
+        $usuario = Auth::user();
+
+        $observacoesUsuario = Observacao::where(['id_observador','=',$usuario->id_usuario])
+        ->where('id_aluno','=',$dadosValidos['id_aluno'])
+        ->orderByDesc('data');
+        
+        $observacoesOutroProfessores = Observacao::whereHas('usuario', function ($q) {
+            $q->whereHas('funcoes', function ($f){
+                $f->where('nome','=','professor');
+            });
+        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+        ->where('id_observador', '!=', $usuario->id_usuario)
+        ->get();
+
+        $observacoesCAEeCAPNE = Observacao::whereHas('usuario', function ($q) {
+            $q->whereHas('funcoes', function ($f){
+                $f->where('nome','=','CAE')->where('nome', '=', 'CAPNE');
+            });
+        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+        ->where('id_observador', '!=', $usuario->id_usuario)
+        ->get();
+
+        $observacoesCoordenacao = Observacao::whereHas('usuario', function ($q) {
+            $q->whereHas('funcoes', function ($f){
+                $f->where('nome','=','Coordenacao');
+            });
+        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+        ->where('id_observador', '!=', $usuario->id_usuario)
+        ->get();
+
+        return view('pagina_observacoes');
     }
 
 
