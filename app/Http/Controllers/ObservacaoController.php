@@ -6,6 +6,7 @@ use App\Models\Observacao;
 use App\Models\Aluno;
 use App\Models\Disciplina;
 use App\Models\Usuario;
+use Illuminate\View\View;
 use App\Models\ProfessorDisciplinaTurma;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -24,19 +25,13 @@ class ObservacaoController extends Controller
         $observacao->descricao = $dados['descricao'];
         $observacao->data = now()->toDateString();
         $observacao->id_aluno = $dados['id_aluno'];
-        $observacao->id_observador = 2;
+        $observacao->id_observador = auth()->id();
         $observacao->id_discplina = $dados['id_disciplina'];
 
         $observacao->save();
 
-        return response()->json([
-            'sucesso' => true,
-            'mensagem' => 'Observação cadastrada com sucesso!',
-            'dados' => $observacao->load([
-                'aluno',
-                'usuario'
-            ])
-        ], 200);
+        return redirect()->route('gerenciar.painel_observacao')
+            ->with('mensagem', 'Observação registrada com sucesso!');
     }
 
 
@@ -248,30 +243,34 @@ class ObservacaoController extends Controller
             'id_aluno' => ['required', 'integer', 'min:1', 'exists:alunos,id_aluno']
         ]);
 
-        $usuario = Auth::user();
-
         $aluno = Aluno::find($dadosValidos['id_aluno']);
 
         // Observações realizadas pelo usuário autenticado
-        $observacoesUsuario = Observacao::where('id_observador', '=', $usuario->id_usuario)
+        $observacoesUsuario = Observacao::where('id_observador', '=', auth()->id())
             ->where('id_aluno', '=', $dadosValidos['id_aluno'])
             ->orderByDesc('data')
+            ->paginate(10)
+            ->withQueryString()
             ->get();
     }
 
-    // Observações realizadas por outros professores
-    $observacoesOutroProfessores = Observacao::whereHas('usuario', function ($q) {
+    if($request['tipoListagem'] = 'professores'){
+        // Observações realizadas por outros professores
+        $observacoesOutroProfessores = Observacao::whereHas('usuario', function ($q) {
 
-        $q->whereHas('funcoes', function ($f) {
-            $f->where('nome', '=', 'Professor');
-        });
+            $q->whereHas('funcoes', function ($f) {
+                $f->where('nome', '=', 'Professor');
+            });
 
-    })->where('id_aluno', '=', $dadosValidos['id_aluno'])
-        ->where('id_observador', '!=', $usuario->id_usuario)
-        ->orderByDesc('data')
-        ->get();
+        })->where('id_aluno', '=', $dadosValidos['id_aluno'])
+            ->where('id_observador', '!=', $usuario->id_usuario)
+            ->orderByDesc('data')
+            ->paginate(10)
+            ->get();
 
+    }
 
+    if($request['tipoListagem'] = 'cae_capne'){
     // Observações realizadas pelo CAE e CAPNE
     $observacoesCAEeCAPNE = Observacao::whereHas('usuario', function ($q) {
 
@@ -283,20 +282,21 @@ class ObservacaoController extends Controller
         ->where('id_observador', '!=', $usuario->id_usuario)
         ->orderByDesc('data')
         ->get();
+    }
 
+    if($request['tipoListagem'] = 'coordenacao'){
+        // Observações realizadas pela coordenação
+        $observacoesCoordenacao = Observacao::whereHas('usuario', function ($q) {
 
-    // Observações realizadas pela coordenação
-    $observacoesCoordenacao = Observacao::whereHas('usuario', function ($q) {
+            $q->whereHas('funcoes', function ($f) {
+                $f->where('nome', '=', 'Coordenacao');
+            });
 
-        $q->whereHas('funcoes', function ($f) {
-            $f->where('nome', '=', 'Coordenacao');
-        });
-
-    })->where('id_aluno', '=', $dadosValidos['id_aluno'])
-        ->where('id_observador', '!=', $usuario->id_usuario)
-        ->orderByDesc('data')
-        ->get();
-
+        })->where('id_aluno', '=', $dadosValidos['id_aluno'])
+            ->where('id_observador', '!=', $usuario->id_usuario)
+            ->orderByDesc('data')
+            ->get();
+    }
 
     // Verifica se o usuário autenticado é professor
     $eprofessor = $usuario->funcoes()

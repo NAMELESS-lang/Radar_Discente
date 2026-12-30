@@ -16,6 +16,7 @@
         <form action="{{route('observacao.cadastrar')}}" method="POST">
             <fieldset class="border rounded shadow-sm p-4 h-100">
                 <label for="staticEmail" class="col-sm-2 col-form-label">Observação</label>
+                <input type="text" name='id_aluno' value='1'>
                 <div class="col-sm-10">
                     <textarea id="descricao" name="descricao" rows="5" cols="40" placeholder="Digite aqui a observação"></textarea>
                 </div>
@@ -59,34 +60,33 @@
 
         <div class="btn-group" role="group">
 
-            <a href="{{ route('listar_tipo', [
+            <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'usuario',
-                'id_aluno' => $aluno->id_aluno
+                'id_aluno' => 1
             ]) }}" class="btn btn-outline-primary">
                 Minhas Observações
             </a>
 
-            <a href="{{ route('listar_tipo', [
-                'tipoListagem' => 'cae',
-                'id_aluno' => $aluno->id_aluno
+            <a href="{{ route('observacao.listar_tipo', [
+                'tipoListagem' => 'professores',
+                'id_aluno' => 1
             ]) }}" class="btn btn-outline-primary">
-                CAE
+                Professores
             </a>
 
-            <a href="{{ route('listar_tipo', [
-                'tipoListagem' => 'capne',
-                'id_aluno' => $aluno->id_aluno
+            <a href="{{ route('observacao.listar_tipo', [
+                'tipoListagem' => 'cae_capne',
+                'id_aluno' => 1
             ]) }}" class="btn btn-outline-primary">
-                CAPNE
+                CAE e CAPNE
             </a>
 
-            <a href="{{ route('listar_tipo', [
+            <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'coordenacao',
-                'id_aluno' => $aluno->id_aluno
+                'id_aluno' => 1
             ]) }}" class="btn btn-outline-primary">
                 Coordenação
             </a>
-
         </div>
     </div>
   </div>

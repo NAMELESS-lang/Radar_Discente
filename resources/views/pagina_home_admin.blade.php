@@ -31,7 +31,7 @@
                 </div>
             </div>
             </div>
-        <a type="button" href="{{route('gerenciar.painel_observacao',['id_aluno' => 4])}}" class="btn btn-dark btn-lg"><i class="bi bi-envelope-paper"></i> Observações</a>
+        <a type="button" href="{{route('gerenciar.painel_observacao',['id_aluno' => 1])}}" class="btn btn-dark btn-lg"><i class="bi bi-envelope-paper"></i> Observações</a>
         <a type="button" class="btn btn-warning btn-lg"><i class="bi bi-person-exclamation"></i> Chamados</a>
         <a type="button" class="btn btn-success btn-lg"><i class="bi bi-envelope-paper"></i> Convites</a>
         <a type="button" class="btn btn-dark btn-lg"><i class="bi bi-envelope-paper"></i> Pré-Conselhos</a>
