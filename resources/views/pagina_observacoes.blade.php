@@ -17,7 +17,7 @@
             <fieldset class="border rounded shadow-sm p-4 h-100">
                 <label for="staticEmail" class="col-sm-2 col-form-label">Observação</label>
                 <div class="col-sm-10">
-                    <textarea id="descricao" name="descricao" rows="6" cols="40" placeholder="Digite aqui a observação"></textarea>
+                    <textarea id="descricao" name="descricao" rows="5" cols="40" placeholder="Digite aqui a observação"></textarea>
                 </div>
                 <div>
                 <label for="exampleSelect1" class="form-label mt-4">Disciplina</label>
@@ -54,40 +54,39 @@
   </div>
   <!-- Tabs -->
   <div class="row mt-5">
-    <div class="col-12">
-        <ul class="nav nav-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <a class="nav-link active" data-bs-toggle="tab" href="#minhasObservacoes" aria-selected="true" role="tab">Minhas Observações</a>
-            </li>
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" data-bs-toggle="tab" href="#outrosProfessores" aria-selected="false" tabindex="-1" role="tab">Outros Professores</a>
-            </li>
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" href="#SAP" aria-selected="false" tabindex="-1" role="tab">SAP</a>
-            </li>
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" href="#CAPNE" aria-selected="false" tabindex="-1" role="tab">CAPNE</a>
-            </li>
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" href="#coordenacao" aria-selected="false" tabindex="-1" role="tab">Coordenação</a>
-            </li>
-        </ul>
-        <div id="myTabContent" class="tab-content">
-            <div class="tab-pane fade show active" id="minhasObservacoes" role="tabpanel">
-                <p>Raw denim you probably haven't heard of them jean shorts Austin. Nesciunt tofu stumptown aliqua, retro synth master cleanse. Mustache cliche tempor, williamsburg carles vegan helvetica. Reprehenderit butcher retro keffiyeh dreamcatcher synth. Cosby sweater eu banh mi, qui irure terry richardson ex squid. Aliquip placeat salvia cillum iphone. Seitan aliquip quis cardigan american apparel, butcher voluptate nisi qui.</p>
-            </div>
-            <div class="tab-pane fade" id="outrosProfessores" role="tabpanel">
-                <p>Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic, assumenda labore aesthetic magna delectus mollit.</p>
-            </div>
-            <div class="tab-pane fade" id="SAP">
-                <p>Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.</p>
-            </div>
-            <div class="tab-pane fade" id="CAPNE">
-                <p>Trust fund seitan letterpress, keytar raw denim keffiyeh etsy art party before they sold out master cleanse gluten-free squid scenester freegan cosby sweater. Fanny pack portland seitan DIY, art party locavore wolf cliche high life echo park Austin. Cred vinyl keffiyeh DIY salvia PBR, banh mi before they sold out farm-to-table VHS viral locavore cosby sweater.</p>
-            </div>
-            <div class="tab-pane fade" id="coordenacao">
-                <p>Trust fund seitan letterpress, keytar raw denim keffiyeh etsy art party before they sold out master cleanse gluten-free squid scenester freegan cosby sweater. Fanny pack portland seitan DIY, art party locavore wolf cliche high life echo park Austin. Cred vinyl keffiyeh DIY salvia PBR, banh mi before they sold out farm-to-table VHS viral locavore cosby sweater.</p>
-            </div>
+    <div class="col-12 border rounded shadow-sm p-4 h-100">
+        <legend>Autor da Observação</legend>
+
+        <div class="btn-group" role="group">
+
+            <a href="{{ route('listar_tipo', [
+                'tipoListagem' => 'usuario',
+                'id_aluno' => $aluno->id_aluno
+            ]) }}" class="btn btn-outline-primary">
+                Minhas Observações
+            </a>
+
+            <a href="{{ route('listar_tipo', [
+                'tipoListagem' => 'cae',
+                'id_aluno' => $aluno->id_aluno
+            ]) }}" class="btn btn-outline-primary">
+                CAE
+            </a>
+
+            <a href="{{ route('listar_tipo', [
+                'tipoListagem' => 'capne',
+                'id_aluno' => $aluno->id_aluno
+            ]) }}" class="btn btn-outline-primary">
+                CAPNE
+            </a>
+
+            <a href="{{ route('listar_tipo', [
+                'tipoListagem' => 'coordenacao',
+                'id_aluno' => $aluno->id_aluno
+            ]) }}" class="btn btn-outline-primary">
+                Coordenação
+            </a>
+
         </div>
     </div>
   </div>

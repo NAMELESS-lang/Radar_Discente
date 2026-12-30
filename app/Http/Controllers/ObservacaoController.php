@@ -6,6 +6,7 @@ use App\Models\Observacao;
 use App\Models\Aluno;
 use App\Models\Disciplina;
 use App\Models\Usuario;
+use App\Models\ProfessorDisciplinaTurma;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\QueryException;
@@ -240,45 +241,101 @@ class ObservacaoController extends Controller
         ], 200);
     }
 
-    public function painelObservacao(Request $request){
+    public function listarPorTipo(Request $request)
+{
+    if($request['tipoListagem'] = 'usuario'){
         $dadosValidos = $request->validate([
-            'id_aluno'=>['required', 'integer', 'min:1']
+            'id_aluno' => ['required', 'integer', 'min:1', 'exists:alunos,id_aluno']
         ]);
 
         $usuario = Auth::user();
 
-        $observacoesUsuario = Observacao::where(['id_observador','=',$usuario->id_usuario])
-        ->where('id_aluno','=',$dadosValidos['id_aluno'])
-        ->orderByDesc('data');
-        
-        $observacoesOutroProfessores = Observacao::whereHas('usuario', function ($q) {
-            $q->whereHas('funcoes', function ($f){
-                $f->where('nome','=','professor');
-            });
-        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+        $aluno = Aluno::find($dadosValidos['id_aluno']);
+
+        // Observações realizadas pelo usuário autenticado
+        $observacoesUsuario = Observacao::where('id_observador', '=', $usuario->id_usuario)
+            ->where('id_aluno', '=', $dadosValidos['id_aluno'])
+            ->orderByDesc('data')
+            ->get();
+    }
+
+    // Observações realizadas por outros professores
+    $observacoesOutroProfessores = Observacao::whereHas('usuario', function ($q) {
+
+        $q->whereHas('funcoes', function ($f) {
+            $f->where('nome', '=', 'Professor');
+        });
+
+    })->where('id_aluno', '=', $dadosValidos['id_aluno'])
         ->where('id_observador', '!=', $usuario->id_usuario)
+        ->orderByDesc('data')
         ->get();
 
-        $observacoesCAEeCAPNE = Observacao::whereHas('usuario', function ($q) {
-            $q->whereHas('funcoes', function ($f){
-                $f->where('nome','=','CAE')->where('nome', '=', 'CAPNE');
-            });
-        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+
+    // Observações realizadas pelo CAE e CAPNE
+    $observacoesCAEeCAPNE = Observacao::whereHas('usuario', function ($q) {
+
+        $q->whereHas('funcoes', function ($f) {
+            $f->whereIn('nome', ['CAE', 'CAPNE']);
+        });
+
+    })->where('id_aluno', '=', $dadosValidos['id_aluno'])
         ->where('id_observador', '!=', $usuario->id_usuario)
+        ->orderByDesc('data')
         ->get();
 
-        $observacoesCoordenacao = Observacao::whereHas('usuario', function ($q) {
-            $q->whereHas('funcoes', function ($f){
-                $f->where('nome','=','Coordenacao');
-            });
-        })->where('id_aluno','=',$dadosValidos['id_aluno'])
+
+    // Observações realizadas pela coordenação
+    $observacoesCoordenacao = Observacao::whereHas('usuario', function ($q) {
+
+        $q->whereHas('funcoes', function ($f) {
+            $f->where('nome', '=', 'Coordenacao');
+        });
+
+    })->where('id_aluno', '=', $dadosValidos['id_aluno'])
         ->where('id_observador', '!=', $usuario->id_usuario)
+        ->orderByDesc('data')
         ->get();
 
-        return view('pagina_observacoes');
+
+    // Verifica se o usuário autenticado é professor
+    $eprofessor = $usuario->funcoes()
+        ->where('nome', '=', 'Professor')
+        ->exists();
+
+
+    // Inicializa uma coleção vazia
+    $disciplinas = collect();
+
+
+    // Busca as disciplinas que o professor leciona para a turma
+    if ($eprofessor) {
+
+        $disciplinas = ProfessorDisciplinaTurma::with('disciplina')
+            ->where('id_professor', '=', $usuario->id_usuario)
+            ->where('id_turma', '=', $aluno->id_turma)
+            ->get();
+
     }
 
 
+    // Retorna os dados para a View
+    return view('pagina_observacoes', [
+
+        'aluno' => $aluno,
+        'observacoesUsuario' => $observacoesUsuario,
+        'observacoesOutroProfessores' => $observacoesOutroProfessores,
+        'observacoesCAEeCAPNE' => $observacoesCAEeCAPNE,
+        'observacoesCoordenacao' => $observacoesCoordenacao,
+        'disciplinas' => $disciplinas,
+        'eprofessor' => $eprofessor
+
+    ]);
+}
+
+    public function painelObservacao(): view{
+        return view('pagina_observacoes');
+    }
     // Validação utilizada no cadastro
     private function validarDados(Request $request): array
     {

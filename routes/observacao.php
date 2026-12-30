@@ -16,6 +16,8 @@ Route::name('observacao.')->middleware('auth')->group(function () {
 
         Route::get('/listarminhasobservacoes', 'listarMinhasObservacoes')->name('listar_minhas');
 
+        Route::get('/listartipo', 'listarPorTipo')->name('listar_tipo');
+
         Route::get('/buscarobservacaoporid/{id}', 'buscarId')->whereNumber('id')->name('buscar_id');
 
         Route::get('/editarobservacao/{id}', 'editarObservacao')->whereNumber('id')->name('editar');
