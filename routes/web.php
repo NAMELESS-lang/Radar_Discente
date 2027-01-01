@@ -14,7 +14,10 @@ use App\Http\Middleware\eAdministrador;
 
 Route::view('/home','base')->name('home');
 
-Route::view('/paginahomeadmin','pagina_home_admin')->name('homeAdmin');
+Route::get('/paginahomeadmin',function(){
+    $turmas = TurmaController::listarTurmasAlunos();
+    return view('pagina_home_admin',['turmas' => $turmas]);
+})->name('homeAdmin');
 
 Route::name('gerenciar.')->middleware(['auth'])->group(function () {
 

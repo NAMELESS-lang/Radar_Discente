@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 class ObservacaoController extends Controller
 {
     // Cadastra uma nova observação
-    public function cadastrarObservacao(Request $request): JsonResponse
+    public function cadastrarObservacao(Request $request)
     {
         $dados = $this->validarDados($request);
 
@@ -26,7 +26,7 @@ class ObservacaoController extends Controller
         $observacao->data = now()->toDateString();
         $observacao->id_aluno = $dados['id_aluno'];
         $observacao->id_observador = auth()->id();
-        $observacao->id_discplina = $dados['id_disciplina'];
+        $observacao->id_disciplina = $dados['id_disciplina'];
 
         $observacao->save();
 
@@ -36,7 +36,7 @@ class ObservacaoController extends Controller
 
 
     // Busca os dados de uma observação para edição
-    public function editarObservacao(int $id): JsonResponse
+    public function editarObservacao(int $id)
     {
         $observacao = Observacao::with([
             'aluno',
@@ -66,7 +66,7 @@ class ObservacaoController extends Controller
 
 
     // Atualiza uma observação existente
-    public function atualizarObservacao(Request $request): JsonResponse
+    public function atualizarObservacao(Request $request)
     {
         $dados = $request->validate([
             'id' => ['required', 'integer', 'min:1'],
@@ -250,8 +250,7 @@ class ObservacaoController extends Controller
             ->where('id_aluno', '=', $dadosValidos['id_aluno'])
             ->orderByDesc('data')
             ->paginate(10)
-            ->withQueryString()
-            ->get();
+            ->withQueryString();
     }
 
     if($request['tipoListagem'] = 'professores'){
@@ -263,10 +262,9 @@ class ObservacaoController extends Controller
             });
 
         })->where('id_aluno', '=', $dadosValidos['id_aluno'])
-            ->where('id_observador', '!=', $usuario->id_usuario)
+            ->where('id_observador', '!=', auth()->id())
             ->orderByDesc('data')
-            ->paginate(10)
-            ->get();
+            ->paginate(10);
 
     }
 
@@ -279,7 +277,7 @@ class ObservacaoController extends Controller
         });
 
     })->where('id_aluno', '=', $dadosValidos['id_aluno'])
-        ->where('id_observador', '!=', $usuario->id_usuario)
+        ->where('id_observador', '!=', auth()->id())
         ->orderByDesc('data')
         ->get();
     }
@@ -293,26 +291,26 @@ class ObservacaoController extends Controller
             });
 
         })->where('id_aluno', '=', $dadosValidos['id_aluno'])
-            ->where('id_observador', '!=', $usuario->id_usuario)
+            ->where('id_observador', '!=', auth()->id())
             ->orderByDesc('data')
             ->get();
     }
 
     // Verifica se o usuário autenticado é professor
-    $eprofessor = $usuario->funcoes()
+    $eprofessor = Auth::user()->funcoes()
         ->where('nome', '=', 'Professor')
         ->exists();
 
 
     // Inicializa uma coleção vazia
-    $disciplinas = collect();
+    $professorDisciplinaTurmas = collect();
 
 
     // Busca as disciplinas que o professor leciona para a turma
     if ($eprofessor) {
 
-        $disciplinas = ProfessorDisciplinaTurma::with('disciplina')
-            ->where('id_professor', '=', $usuario->id_usuario)
+        $professorDisciplinaTurmas = ProfessorDisciplinaTurma::with('disciplina')
+            ->where('id_professor', '=', auth()->id())
             ->where('id_turma', '=', $aluno->id_turma)
             ->get();
 
@@ -327,15 +325,42 @@ class ObservacaoController extends Controller
         'observacoesOutroProfessores' => $observacoesOutroProfessores,
         'observacoesCAEeCAPNE' => $observacoesCAEeCAPNE,
         'observacoesCoordenacao' => $observacoesCoordenacao,
-        'disciplinas' => $disciplinas,
+        'professorDisciplinaTurmas' => $professorDisciplinaTurmas,
         'eprofessor' => $eprofessor
 
     ]);
 }
 
-    public function painelObservacao(): view{
-        return view('pagina_observacoes');
+    public function painelObservacao(Request $request): view{
+        $dadosValidos = $request->validate([
+            'id' => ['integer','min:1','required']
+        ]);
+        $aluno = Aluno::find($dadosValidos['id']);
+         // Verifica se o usuário autenticado é professor
+            $eprofessor = Auth::user()->funcoes()
+                ->where('nome', '=', 'Professor')
+                ->exists();
+
+
+            // Inicializa uma coleção vazia
+            $professorDisciplinaTurmas = collect();
+
+
+            // Busca as disciplinas que o professor leciona para a turma
+            if ($eprofessor) {
+
+                $professorDisciplinaTurmas = ProfessorDisciplinaTurma::with('disciplina')
+                    ->where('id_professor', '=', auth()->id())
+                    ->where('id_turma', '=', $aluno->id_turma)
+                    ->get();
+
+            }
+        $dadosValidos = $request->validate([
+            'id' => ['int','required','min:1']
+        ]);
+        return view('pagina_observacoes',['aluno'=> $aluno,'professorDisciplinaTurmas'=>$professorDisciplinaTurmas]);
     }
+
     // Validação utilizada no cadastro
     private function validarDados(Request $request): array
     {
@@ -351,7 +376,13 @@ class ObservacaoController extends Controller
                 'required',
                 'integer',
                 'exists:alunos,id_aluno'
-            ]
+            ],
+
+            'id_disciplina' => [
+                'required', 
+                'integer', 
+                'exists:disciplinas,id_disciplina'
+                ]
 
         ]);
     }

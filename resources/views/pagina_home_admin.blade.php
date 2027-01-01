@@ -4,6 +4,33 @@
    Home Administrador
 @stop
 
+@section('turmas')
+    @forelse($turmas as $turma)
+        <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                    {{$turma->nome}} - {{$turma->numero}}
+                </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample" style="">
+                <div class="accordion-body">
+                        @forelse($turma->alunos as $aluno)
+                            <a href="{{route('gerenciar.painel_observacao', ['id'=> $aluno->id_aluno])}}" class="sidebar-link active text-decoration-none p-3">
+                                <p class="hide-on-collapse text-primary">{{$aluno->nome}}</p>
+                            </a>
+                        @empty
+                            <p>Não há alunos para listar</p>
+                        @endforelse
+                </div>
+                </div>
+            </div>
+        </div>
+    @empty
+        <p>Não há turmas para listar</p>
+    @endforelse
+@stop
+
 @section('conteudoPrincipal')
 <div class="row justify-content-center">
             <!-- Logo -->
@@ -20,13 +47,13 @@
                 <button id="btnGroupDrop1" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
                     @if(Auth::user()->eAdministrador())
-                        <a class="dropdown-item" href="{{ route('gerenciar.usuarios') }}">Usuários</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.funcoes') }}">Funções</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.alunos') }}">Alunos</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.turmas') }}">Turmas</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.cursos') }}">Cursos</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.disciplinas') }}">Disciplinas</a>
-                        <a class="dropdown-item" href="{{ route('gerenciar.instituicoes') }}">Instituição de Ensino</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.usuarios') }}">Usuários</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.funcoes') }}">Funções</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.alunos') }}">Alunos</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.turmas') }}">Turmas</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.cursos') }}">Cursos</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.disciplinas') }}">Disciplinas</a>
+                        <a class="dropdown-item text-success" href="{{ route('gerenciar.instituicoes') }}">Instituição de Ensino</a>
                     @endif
                 </div>
             </div>
@@ -39,39 +66,6 @@
     </div>
 </div>
 <div class="row mt-4">
-    <h3>Turmas</h3>
-    <div class="accordion" id="accordionExample">
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="headingOne">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                    Administração - ADM 11
-                </button>
-            </h2>
-            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample" style="">
-            <div class="accordion-body">
-               <table class="table table-hover">
-                <thead>
-                    <tr>
-                    <th scope="col">Total de Alunos</th>
-                    <th scope="col">Observações</th>
-                    <th scope="col">Chamados Ativos</th>
-                    <th scope="col">Ações</th>
-                    </tr>
-                </thead> 
-                    <tbody>
-                        <tr>
-                            <th scope="row">50</th>
-                            <td>30</td>
-                            <td>4</td>
-                            <td>
-                                <button class="btn btn-primary">Ver turma</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            </div>
-        </div>
-    </div>
+    
 </div>
 @stop

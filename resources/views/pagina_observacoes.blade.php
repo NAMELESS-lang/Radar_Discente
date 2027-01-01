@@ -11,26 +11,48 @@
 @section('conteudoPrincipal')
   <div class="row">
     <div class="col-4">
+        <figure class="border rounded shadow-sm p-4 h-100">
+        <blockquote class="blockquote">
+            <p class="mb-0">{{$aluno->nome}}</p>
+        </blockquote>
+        <blockquote class="blockquote">
+            <p class="mb-0">{{$aluno->matricula}}</p>
+        </blockquote>
+        </figure>
     </div>
     <div class="col-4">
         <form action="{{route('observacao.cadastrar')}}" method="POST">
+            @csrf
             <fieldset class="border rounded shadow-sm p-4 h-100">
-                <label for="staticEmail" class="col-sm-2 col-form-label">Observação</label>
-                <input type="text" name='id_aluno' value='1'>
+                <legend class="text-center">Observação</legend>
+                <input hidden type="text" name="id_aluno" value="{{$aluno->id_aluno}}">
                 <div class="col-sm-10">
                     <textarea id="descricao" name="descricao" rows="5" cols="40" placeholder="Digite aqui a observação"></textarea>
                 </div>
                 <div>
-                <label for="exampleSelect1" class="form-label mt-4">Disciplina</label>
-                <select class="form-select" id="exampleSelect1">
-                    <option>1</option>
-                    <option>2</option>
-                    <option>3</option>
-                    <option>4</option>
-                    <option>5</option>
-                </select>
+                    <label for="disciplina" class="form-label mt-4">
+                        Disciplina
+                    </label>
+
+                    <select class="form-select" id="disciplina" name="id_disciplina">
+
+                        @forelse($professorDisciplinaTurmas as $professorDisciplinaTurma)
+
+                            <option value="{{ $professorDisciplinaTurma->disciplina->id_disciplina }}">
+                                {{ $professorDisciplinaTurma->disciplina->nome }}
+                            </option>
+
+                        @empty
+
+                            <option value="" disabled selected>
+                                Nenhuma disciplina vinculada
+                            </option>
+
+                        @endforelse
+
+                    </select>
                 </div>
-                <button type="button" class="btn btn-success">Registrar</button>
+                <button type="submit" class="btn btn-success mt-3">Registrar</button>
             </fieldset>
         </form>
     </div>
@@ -62,32 +84,51 @@
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'usuario',
-                'id_aluno' => 1
+                'id_aluno' => $aluno->id_aluno
             ]) }}" class="btn btn-outline-primary">
                 Minhas Observações
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'professores',
-                'id_aluno' => 1
+                'id_aluno' => $aluno->id_aluno
             ]) }}" class="btn btn-outline-primary">
                 Professores
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'cae_capne',
-                'id_aluno' => 1
+                'id_aluno' => $aluno->id_aluno
             ]) }}" class="btn btn-outline-primary">
                 CAE e CAPNE
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'coordenacao',
-                'id_aluno' => 1
+                'id_aluno' => $aluno->id_aluno
             ]) }}" class="btn btn-outline-primary">
                 Coordenação
             </a>
         </div>
+    </div>
+    <div class="col-12">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Column heading</th>
+                <th scope="col">Column heading</th>
+                <th scope="col">Column heading</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="table-active">
+                <th scope="row">Active</th>
+                <td>Column content</td>
+                <td>Column content</td>
+                <td>Column content</td>
+                </tr>
+            </tbody>
     </div>
   </div>
 @stop

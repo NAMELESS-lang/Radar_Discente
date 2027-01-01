@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Turma;
+use App\Models\Aluno;
 use App\Models\Usuario;
 use App\Models\Curso;
 use App\Models\Disciplina;
@@ -292,7 +293,14 @@ class TurmaController extends Controller
 
     }
 
+    public static function listarTurmasAlunos(){
+        $turmas = Turma::select('id_turma', 'nome', 'numero')
+            ->with('alunos')
+            ->has('alunos')
+            ->get();
 
+        return $turmas;
+    }
     // Validação utilizada no cadastro e na atualização
     private function validarDados(Request $request):array{
         return $request->validate([
