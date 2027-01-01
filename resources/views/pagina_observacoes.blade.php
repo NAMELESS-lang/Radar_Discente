@@ -52,6 +52,9 @@
 
                     </select>
                 </div>
+                <div class="alert alert-dismissible alert-info mt-3">
+                    <i class="bi bi-exclamation-diamond-fill"> Se for professor, e leciona mais de uma disciplina para turma, selecione em qual disciplina é a</i>
+                </div>
                 <button type="submit" class="btn btn-success mt-3">Registrar</button>
             </fieldset>
         </form>
@@ -59,7 +62,7 @@
     <div class="col-4">
         <ul class="list-group border rounded shadow-sm p-4 h-100">
 
-            <legend class="text-center">Chamados</legend>
+            <legend class="text-center">Chamados aos Pais</legend>
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 Cras justo odio
                 <span class="badge bg-primary rounded-pill">14</span>
@@ -78,57 +81,89 @@
   <!-- Tabs -->
   <div class="row mt-5">
     <div class="col-12 border rounded shadow-sm p-4 h-100">
-        <legend>Autor da Observação</legend>
+        <legend>Observações Registradas</legend>
 
         <div class="btn-group" role="group">
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'usuario',
                 'id_aluno' => $aluno->id_aluno
-            ]) }}" class="btn btn-outline-primary">
+            ]) }}" class="btn btn-outline-primary {{ $tipoListagem === 'usuario' ? 'active' : '' }}">
+
                 Minhas Observações
+
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'professores',
                 'id_aluno' => $aluno->id_aluno
-            ]) }}" class="btn btn-outline-primary">
-                Professores
+            ]) }}" class="btn btn-outline-primary {{ $tipoListagem === 'professores' ? 'active' : '' }}">
+                Outros Professores
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'cae_capne',
                 'id_aluno' => $aluno->id_aluno
-            ]) }}" class="btn btn-outline-primary">
+            ]) }}" class="btn btn-outline-primary {{ $tipoListagem === 'cae_capne' ? 'active' : '' }}">
                 CAE e CAPNE
             </a>
 
             <a href="{{ route('observacao.listar_tipo', [
                 'tipoListagem' => 'coordenacao',
                 'id_aluno' => $aluno->id_aluno
-            ]) }}" class="btn btn-outline-primary">
+            ]) }}"class="btn btn-outline-primary {{ $tipoListagem === 'coordenacao' ? 'active' : '' }}">
                 Coordenação
             </a>
         </div>
     </div>
-    <div class="col-12">
-        <table class="table table-hover">
+    <div class="col-12 mt-3">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
             <thead>
                 <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Column heading</th>
-                <th scope="col">Column heading</th>
-                <th scope="col">Column heading</th>
+                    <th scope="col">#</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Autor</th>
+                    <th scope="col">Disciplina</th>
                 </tr>
             </thead>
+
             <tbody>
-                <tr class="table-active">
-                <th scope="row">Active</th>
-                <td>Column content</td>
-                <td>Column content</td>
-                <td>Column content</td>
-                </tr>
+
+                @forelse($observacoes as $observacao)
+
+                    <tr>
+                        <th scope="row">
+                            {{ $observacao->id_observacao }}
+                        </th>
+
+                        <td>{{ $observacao->data->format('d/m/Y') }}</td>
+
+                        <td>{{ $observacao->descricao }}</td>
+
+                        <td>{{ $observacao->usuario->nome . ' - ' . $observacao->usuario->email }}</td>
+
+                        <td>{{ $observacao->disciplina?->nome ?? 'Não se aplica' }}</td>
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            Não há observações registradas!
+                        </td>
+                    </tr>
+
+                @endforelse
+
             </tbody>
+        </table>
+    </div>
+      {{ $observacoes->links('pagination::bootstrap-5') }}
     </div>
   </div>
 @stop
